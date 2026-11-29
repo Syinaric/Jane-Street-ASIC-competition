@@ -1,0 +1,2 @@
+# Preserve the supplied research attachment byte for byte, including line endings.
+docs/research/sub-cycle-timestamps-team-notes.txt -text

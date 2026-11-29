@@ -129,4 +129,3 @@ The linked repositories and their default branches can change. Notes are histori
 | [xylene-labs/atomiX](https://github.com/xylene-labs/atomiX) | main | Yes | Screened candidate; no additional deep-review conclusion recorded. |
 
 Search coverage used challenge-name variations, protocol-emulator/ASIC terms and targeted timing, capture, TDC and fault-injection terms. Refresh before making any novelty claim; inspect exact source revisions and actual evidence artifacts. A large README or advertised protocol list is not a ranking.
-
