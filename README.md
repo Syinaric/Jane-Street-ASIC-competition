@@ -1,42 +1,30 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Precision Timing Protocol Emulator
 
-# Tiny Tapeout Verilog Project Template
+We are designing a programmable chip that can imitate electronic devices, introduce controlled communication faults, and record how another device responds. Uploaded firmware supplies UART, SPI, I2C, and future protocol behavior.
 
-- [Read the documentation for project](docs/info.md)
+The engineering baseline is two identical programmable I/O engines, SRAM instruction storage, scheduled pin actions, device-state memory, and timestamped capture. Calibrated dual-edge capture is an experiment with an explicit acceptance test. A delay-line time-to-digital converter is a separate feasibility study.
 
-## What is Tiny Tapeout?
+**Current implementation status — November 28, 2026.** The synthesizable top is the Tiny Tapeout example adder. The project-specific RTL, tools, firmware, and validation described below are planned. The existing 50 MHz configuration is a build constraint. Architecture version 0.1 is the implementation specification published with this research pack.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+The description in info.yaml names the earlier RV32E proposal. [The decision record](docs/plan/decisions.md) adopts two PIO engines for the implementation plan and records the metadata reconciliation needed with the first functional implementation.
 
-To learn more and get started, visit https://tinytapeout.com.
+| Team member needs | Start here |
+|---|---|
+| Understand the project and its competitive argument | [Mission and scope](docs/plan/mission.md) |
+| See every document and its reading order | [Team documentation index](docs/README.md) |
+| Build the hardware | [Architecture](docs/architecture/overview.md), [execution and instructions](docs/architecture/isa.md), [timing](docs/architecture/timing.md) |
+| Build programming and experiment tools | [Host interface](docs/architecture/host-interface.md), [software and experiments](docs/software/experiments.md) |
+| Implement protocol firmware | [Protocol acceptance profiles](docs/protocols/profiles.md) |
+| Work on the teammate's timing research | [Capture and calibration](docs/timing/capture.md), [TDC review](docs/timing/tdc-review.md) |
+| Check correctness and manufacture readiness | [Verification](docs/verification/plan.md), [physical implementation](docs/physical/implementation.md) |
+| Choose and run hardware demonstrations | [Bench and demonstrations](docs/bench/demonstrations.md) |
+| Pick the next task | [Milestones and work allocation](docs/plan/roadmap.md), [first 72 hours](docs/plan/first-72-hours.md) |
+| Understand prior work | [Competitor analysis](docs/research/competitors.md), [121-repository inventory](docs/research/repository-inventory.md), [past selections](docs/research/past-selections.md) |
+| Check what is established | [Evidence and claims](docs/verification/claims.md), [decisions and open measurements](docs/plan/decisions.md) |
+| Find original references | [Primary sources](docs/research/sources.md) |
 
-## Set up your Verilog project
+The full product flow is an experiment description on a laptop, assembled firmware loaded through a board microcontroller, autonomous execution on the chip, timestamped results returned to the laptop, and a reduced replay when a stated failure occurs. The flagship example is a register-based I2C peripheral that can selectively delay or reject a transaction while an independent controller runs its normal driver.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+The final competition submission needs a public source repository, usable programming tools and examples, a passing Tiny Tapeout layout/precheck, and an account of verification. The public deadline is January 18, 2027. See the concise [official requirements record](docs/plan/requirements.md) for the authoritative source and outstanding submission details.
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
-
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Tiny Tapeout template attribution and Apache-2.0 licensing are retained in [LICENSE](LICENSE). The original template setup instructions are preserved in the [development guide](docs/development.md).

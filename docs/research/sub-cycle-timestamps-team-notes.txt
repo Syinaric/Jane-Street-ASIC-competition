@@ -1,0 +1,503 @@
+Sub-cycle timestamps: design notes
+Jane Street Protocol Emulator ASIC competition. Team reference doc, Nov 28, 2026.
+
+TL;DR
+Our chip timestamps input edges with a free-running counter. At 50 MHz that rounds every timestamp to a 20 ns grid.
+We can beat the clock period without raising the clock frequency:
+Dual-edge capture (sample on rising and falling edges): 20 ns → 10 ns. Cheap, low risk. Plan: must ship.
+Tapped delay-line TDC (time-to-digital converter): 20 ns → ~0.1 ns (sub-ns). High impact, high risk. Plan: stretch goal with a go/no-go date.
+Both need calibration, done by firing random edges and building a histogram (code-density calibration). Our CPU does that in firmware.
+Competitor check (121 public repos): dual-edge is already common. Only one other team plans a delay-line TDC, and they have no RTL yet. A TDC only sets us apart if we actually ship it.
+1. The problem: quantization error
+The capture unit samples the input once per clock. Any edge that arrives inside a clock period gets the same count, so the timestamp is rounded to a multiple of the period 
+T
+T:
+
+T
+=
+1
+f
+c
+l
+k
+=
+1
+50
+ MHz
+=
+20
+ ns
+T= 
+f 
+clk
+​
+ 
+1
+​
+ = 
+50 MHz
+1
+​
+ =20 ns
+For randomly arriving edges, the RMS rounding error is:
+
+σ
+q
+=
+Δ
+t
+12
+σ 
+q
+​
+ = 
+12
+​
+ 
+Δt
+​
+ 
+Setup	Bin width 
+Δ
+t
+Δt	RMS error 
+σ
+q
+σ 
+q
+​
+ 
+Single-edge (baseline)	20 ns	≈ 5.8 ns
+Dual-edge (calibrated)	10 ns	≈ 2.9 ns
+Delay-line TDC (~100 ps bins)	0.1 ns	≈ 0.03 ns
+What "resolution" means here
+Resolution = the smallest difference in when an edge happened that the chip can tell apart.
+
+It applies to capture (timestamping incoming edges). Outputs (compare units) are a separate question: they can only change on a clock edge unless we add similar tricks on the output side.
+It is not the protocol data rate. Sampling SPI/I²C/UART bits works fine at 20 ns. Resolution matters when the time itself is the measurement.
+Why it matters for our project
+GPS clock discipline: noisy PPS timestamps give a noisy, slow-settling lock. Finer timestamps give a tighter lock.
+Jitter measurement: we can't measure jitter smaller than our resolution. GPS PPS jitter is on the order of ns to tens of ns, so at 20 ns it mostly hides in rounding error.
+Tick-to-trade / event-matrix demo: proving the chip's reaction latency is perfectly fixed requires measuring it precisely.
+Headline: "sub-ns timestamps from a 50 MHz clock" is a standout claim.
+2. Dual-edge capture (must ship)
+How a clock period splits into two bins
+        rising       falling       rising
+          ↓             ↓             ↓
+          ┌─────────────┐             ┌────
+          │    high     │     low     │
+     ─────┘             └─────────────┘
+          0 ns         11 ns         20 ns
+          |←─ T_high ──→|←── T_low ──→|
+          |←──────── one period ─────→|
+Every period has a rising edge at the start and a falling edge somewhere inside. The falling edge splits the period into a high phase and a low phase. It sits at exactly the middle only when the duty cycle is 50%.
+
+A flip-flop doesn't watch its input continuously. It takes one snapshot at its clock edge: "is the input 1 yet?" So we use two flip-flops on the same input:
+
+A snapshots on the rising edge (0, 20, 40 ns, ...)
+B snapshots on the falling edge (11, 31, 51 ns, ... with the 11/9 example)
+The bins are the gaps between snapshots. Whichever snapshot sees the 1 first tells us the bin:
+
+Edge arrives at	A at 0 ns	B at 11 ns	A at 20 ns	Bin
+0 to 11 ns	0	1	1	high half
+11 to 20 ns	0	0	1	low half
+RTL sketch
+// snapshot at the falling edge (t = nT + T_high), which splits the period
+// into its high and low phases
+always_ff @(negedge clk) mid <= hit;
+
+// snapshot at the start of each period (rising edge)
+always_ff @(posedge clk) begin
+  start <= hit;                          // value at t = nT, used next cycle
+  if (!start && mid) begin               // 0 at nT, 1 by the falling edge
+    cap_n    <= count;                   // arrived in [nT, nT + T_high)
+    cap_half <= 1'b0;
+  end else if (!mid && hit) begin        // still 0 at falling edge, 1 now
+    cap_n    <= count;                   // arrived in [nT + T_high, (n+1)T)
+    cap_half <= 1'b1;
+  end
+end
+The timestamp becomes {cap_n, cap_half}: one extra bit.
+
+Practical notes:
+
+Half-cycle timing path: mid is launched on the falling edge and read on the rising edge, so it has only ~half a period (9 to 11 ns). That's fine at 50 MHz, but STA will flag it as a half-cycle path.
+Metastability: both paths sample an asynchronous input, so each gets a 2-flop synchronizer. As long as both paths get the same synchronizer, it adds a constant offset and doesn't change bin assignment.
+Duty cycle: why it's not exactly 50%
+It's usually close to 50%, but rarely exact by the time the clock reaches our logic:
+
+Clock source: the TT demo board's microcontroller generates our clock. Odd divide ratios naturally give uneven duty unless the hardware corrects for it.
+Rise/fall delay mismatch: PMOS (pull-up) is weaker than NMOS (pull-down), so every gate passes rising and falling edges at slightly different speeds. The TT clock passes through the pad, the shared project mux and our clock tree, so the mismatch adds up.
+Slow edges + off-center switching threshold stretch one phase.
+Temperature/voltage shift all of the above.
+Expect a fraction of a ns off, maybe more. We measure it rather than guess.
+
+Another team's docs (JoshuaShunk) say the CMOS5L input pad delays rising vs falling edges by ~0.4 ns, so calibration should be done per edge polarity. Unverified; check in post-layout timing.
+
+Measuring the duty cycle (code-density calibration, 2-bin version)
+Feed the capture unit many edges that are random relative to the clock. Source: an on-chip ring oscillator (odd number of inverters in a loop), which runs at a frequency unrelated to our clock.
+Count hits landing in the high half (
+h
+h
+i
+g
+h
+h 
+high
+​
+ ) and low half (
+h
+l
+o
+w
+h 
+low
+​
+ ).
+Random edges land in a bin in proportion to its width:
+D
+=
+h
+h
+i
+g
+h
+h
+h
+i
+g
+h
++
+h
+l
+o
+w
+,
+T
+h
+i
+g
+h
+=
+D
+ 
+T
+D= 
+h 
+high
+​
+ +h 
+low
+​
+ 
+h 
+high
+​
+ 
+​
+ ,T 
+high
+​
+ =DT
+Example: 55,000 of 100,000 hits in the high half gives 
+D
+=
+0.55
+D=0.55, so 
+T
+h
+i
+g
+h
+=
+11
+T 
+high
+​
+ =11 ns.
+
+Correcting timestamps
+half
+=
+0
+⇒
+t
+∈
+[
+ 
+n
+T
+,
+ 
+n
+T
++
+T
+h
+i
+g
+h
+)
+half
+=
+1
+⇒
+t
+∈
+[
+ 
+n
+T
++
+T
+h
+i
+g
+h
+,
+ 
+(
+n
++
+1
+)
+T
+)
+half=0⇒t∈[nT, nT+T 
+high
+​
+ )half=1⇒t∈[nT+T 
+high
+​
+ , (n+1)T)
+Use the measured 
+T
+h
+i
+g
+h
+T 
+high
+​
+  as the bin boundary, not 
+T
+/
+2
+T/2.
+
+Plan: assume 50% at first, but build the measurement (two counters + ring oscillator) anyway. It's cheap, it gives a real datasheet number ("duty cycle measured at X%"), and the ring oscillator is reused for TDC calibration.
+
+3. Tapped delay-line TDC (stretch goal)
+Idea
+We can't sample more often, but we can measure how far an edge has travelled through a chain of gates. Each stage has a small delay 
+τ
+τ (tens to ~200 ps in this 130 nm process; real value comes from post-layout STA).
+
+ hit ──►[τ]──►[τ]──►[τ]──►[τ]──►[τ]──►[τ]──►[τ]──►[τ]──► ...
+         │     │     │     │     │     │     │     │
+        [FF]  [FF]  [FF]  [FF]  [FF]  [FF]  [FF]  [FF]   ◄── all clocked by clk
+         1     1     1     1     1     0     0     0     = thermometer code, k = 5
+The hit edge ripples through the chain, one stage every 
+τ
+τ.
+Every stage output feeds its own flip-flop, all on the same clock.
+At the clock edge the flops freeze a snapshot: stages the edge has passed read 1, stages it hasn't reached read 0. This is a thermometer code.
+With 
+k
+k ones, the edge arrived about 
+k
+τ
+kτ before that clock edge. Combined with the coarse count 
+n
+n:
+t
+h
+i
+t
+=
+n
+T
+−
+k
+τ
+t 
+hit
+​
+ =nT−kτ
+The coarse counter gives which period; the delay line gives where inside it.
+
+Chain length and area
+The chain must span at least one sampling interval, or late edges run off the end:
+
+N
+τ
+≥
+T
+⇒
+N
+≥
+T
+τ
+=
+20
+ ns
+100
+ ps
+=
+200
+Nτ≥T⇒N≥ 
+τ
+T
+​
+ = 
+100 ps
+20 ns
+​
+ =200
+With 1.5 to 2× margin for process/voltage/temperature: 300 to 400 stages, each with a flip-flop.
+
+Combining with dual-edge halves this: the chain only needs to span 
+T
+/
+2
+=
+10
+T/2=10 ns.
+
+Area: a tile is ~202 × 155 µm, and 8×4 tiles is ~1 mm². A few hundred flops + buffers is a few percent of that. Affordable, but it competes with the RV32E core and program memory.
+
+What goes wrong in real silicon
+1. Unequal stages (nonlinearity, DNL/INL). Placement and routing make some stages 60 ps and others 180 ps. Fix: code-density calibration. Fire thousands of random edges (ring oscillator), histogram the final stage 
+i
+i of each. A wide bin catches more hits:
+
+w
+i
+=
+T
+⋅
+h
+i
+H
+,
+t
+f
+i
+n
+e
+(
+k
+)
+=
+∑
+i
+<
+k
+w
+i
++
+w
+k
+2
+w 
+i
+​
+ =T⋅ 
+H
+h 
+i
+​
+ 
+​
+ ,t 
+fine
+​
+ (k)= 
+i<k
+∑
+​
+ w 
+i
+​
+ + 
+2
+w 
+k
+​
+ 
+​
+ 
+The CPU reads raw codes, builds the histogram and computes the lookup table in firmware. The hardware stays simple.
+
+2. Metastability / bubbles. Flops sampling mid-transition give codes like 1110100000. Fix: a second synchronizer flop per tap, and popcount (count the 1s) instead of "find first 0", so a bubble shifts the result by one bin instead of breaking it.
+
+3. The tools will destroy it. Synthesis sees buffers as wires and removes them; the resizer swaps/inserts buffers; the placer scatters stages. Fix: instantiate the PDK buffer cells directly (look up exact CMOS5L cell names), mark them (* keep *), exclude them from resizing, and constrain placement so the chain sits in a compact row. This is real physical-design work in LibreLane.
+
+4. Clock skew across the 200+ sampling flops warps the bins. Static skew is absorbed by calibration; keep the chain compact anyway.
+
+5. Drift with temperature/voltage. 
+τ
+τ changes as the chip warms. Fix: periodically measure one known clock period in taps to rescale 
+τ
+τ, or rerun calibration every few seconds.
+
+6. The honest limit: reference clock jitter. The TDC measures time relative to our clock. The TT board's clock jitter sets the floor on absolute accuracy. We might have ~100 ps bins but only ~ns-level accuracy against real time. Measure the clock jitter early and phrase claims precisely ("sub-ns resolution relative to the reference clock; accuracy limited by clock jitter, measured at X").
+
+Verification plan
+RTL simulation has no notion of 100 ps gate delays, so we split it:
+
+Behavioral model (cocotb): chain with randomized per-stage delays and random hit times; check calibration math recovers true time. Tests the algorithm.
+Formal (SymbiYosys): prove the popcount encoder handles every single-bubble code correctly.
+Post-layout STA (OpenSTA): read the real per-stage delays. That gives our predicted 
+τ
+τ and DNL before fabrication.
+Silicon: run code-density calibration on the real chip.
+Prototype on FPGA first
+FPGA TDCs are a well-established technique using the FPGA's carry chains (fast adder logic). On our own board we can build the whole system: chain, thermometer capture, popcount, ring-oscillator calibration, histogram over UART. We'd hit bubbles, nonlinearity and drift in a forgiving setting before tape-out.
+
+4. Staging plan (so this can't sink the chip)
+Must have: single-edge capture (20 ns). Baseline.
+Should have: dual-edge capture (10 ns) + duty-cycle measurement (ring oscillator + 2 counters).
+Stretch: delay-line TDC as an isolated, optional block with:
+a bypass mux, so the chip works even if the TDC doesn't
+raw thermometer-code readout to the CPU, for silicon debug even if calibration fails
+its own tests, so it never blocks the rest of the design
+Go/no-go date: end of the first week of January. If the TDC isn't passing tests and fitting the area budget by then, cut it and ship dual-edge. Deadline is Jan 18, 2027, with December exams and co-op starts in between.
+
+5. Competitor check (121 public repos, Nov 28, 2026)
+Method: cloned every repo in our inventory and searched code/docs for TDC, delay-line, sub-cycle, dual-edge, PPS and IRIG terms. Keyword search only; tests not run; private repos not visible. Re-run near the deadline.
+
+Delay-line TDC
+Only JoshuaShunk/protocol-emulator-asic plans it, and their plan is detailed:
+
+2 TDC channels at 8×4, plus fine-delay outputs
+code-density calibration, per-edge-polarity calibration, output delay calibrated by pad loopback
+model study assuming 60 ps bins
+But: architecture decision marked "Pending", src/ is still the template stub, last commit Oct 2. No one has TDC RTL publicly.
+
+Dual-edge capture: already common
+Repo	What they do
+MikeKovetsky/proteus	Dual-edge input sampling in RTL, 8.33 ns at 60 MHz ("120 MHz effective")
+josusanmartin/wirelingo	Dual-edge line receiver for Manchester/USB
+soundgod10-droid/protocol-emulator-asic	Both-edge sampling in a 10BASE-T helper (8.3 ns)
+jeddfadhley/protocol-emulator-asic	Half-clock outputs
+All use it for protocol decoding; none treats it as a calibrated timestamp with measured duty cycle.
+
+Timing / GPS overlap
+tshr-k/protocol-emulator: PPS latch + 48-bit counter; chose software (host) clock discipline over a hardware-disciplined counter. Spec/model stage, no RTL found.
+josusanmartin/wirelingo: PPS capture firmware (interval/drift).
+thomasgilbert481/tt_um_loom: IRIG among its protocol models.
+parthDOOM/escapement: strongest timing-focused entry (absolute deadlines, capture, timing certificates, big FPGA bench). Worth reading.
+Takeaways
+A TDC differentiates us only if we ship working, calibrated RTL. Someone else has the same plan on paper.
+Still unclaimed combination: hardware-disciplined clock on chip + calibrated dual-edge timestamps + TDC, tied to the HFT time-sync story.
+Calibrate per edge polarity (pad rise/fall mismatch).
+6. Open questions / action items
+[ ] Measure the TT board clock's jitter and duty cycle (sets the floor for every timing claim)
+[ ] Look up CMOS5L standard-cell buffer names and delays; get 
+τ
+τ from post-layout STA
+[ ] Area experiment: RV32E + timing unit + TDC budget in 8×4
+[ ] FPGA carry-chain TDC prototype on our board
+[ ] Decide TDC channel count (1 or 2) and whether to add fine-delay outputs
+[ ] Ask physical-design contacts how to constrain chain placement in LibreLane

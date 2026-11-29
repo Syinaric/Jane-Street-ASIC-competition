@@ -1,0 +1,856 @@
+{
+  "survey_date": "2026-11-28",
+  "scope": "Public repository candidates, not a census of registered entrants. README screening and selected deeper file inspection; competitors' tests and flows were not rerun.",
+  "candidate_count": 121,
+  "readmes_retrieved": 110,
+  "repositories": [
+    {
+      "repository": "pivotvlsi/jane_street_asic_protocol_emulator",
+      "url": "https://github.com/pivotvlsi/jane_street_asic_protocol_emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "WhisperingRock/js_asic_pemu",
+      "url": "https://github.com/WhisperingRock/js_asic_pemu",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "mrnathanhumphrey-droid/protocol-emulator-asic",
+      "url": "https://github.com/mrnathanhumphrey-droid/protocol-emulator-asic",
+      "default_branch": "work/v2-final",
+      "readme_reviewed": true,
+      "observation": "Five scheduled lanes. V2 adds on-chip protocol inference. Its status document distinguishes the qualified V1 from current V2 physical work."
+    },
+    {
+      "repository": "WilliamZhang20/protocol-emulator",
+      "url": "https://github.com/WilliamZhang20/protocol-emulator",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Control CPU plus two programmable action lanes, with explicit pin/resource ownership and streaming shifters."
+    },
+    {
+      "repository": "WayneHsieh9/Jane-Street-Protocol-Emulator",
+      "url": "https://github.com/WayneHsieh9/Jane-Street-Protocol-Emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "ArkaKhorchidian/tt-protocol-emulator",
+      "url": "https://github.com/ArkaKhorchidian/tt-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "xshreeman/protocol-interposer",
+      "url": "https://github.com/xshreeman/protocol-interposer",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "atharv180904/protocol-emulator",
+      "url": "https://github.com/atharv180904/protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "smoothjazzchazz/THICotPCotDUIF",
+      "url": "https://github.com/smoothjazzchazz/THICotPCotDUIF",
+      "default_branch": "cmos5l-v0.31",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Adamm-Zhang/jane-Street-Protocol-Emulator",
+      "url": "https://github.com/Adamm-Zhang/jane-Street-Protocol-Emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Kanishk234/protocol-emulator-asic",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Two reflex lanes and four timed pin units. Reports qualified Tiny Tapeout flow and routed protocol tests."
+    },
+    {
+      "repository": "DyDestroyer1027/JaneStreetASIC",
+      "url": "https://github.com/DyDestroyer1027/JaneStreetASIC",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "shanebri/JaneStreet-protocol-emulator-ASIC-competition",
+      "url": "https://github.com/shanebri/JaneStreet-protocol-emulator-ASIC-competition",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "wlmoi/General-Purpose-Protocol-ASIC_JaneStreet",
+      "url": "https://github.com/wlmoi/General-Purpose-Protocol-ASIC_JaneStreet",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "PrakashDV-byte/Jane-Street-ASIC-protocol-Emulator-challenge",
+      "url": "https://github.com/PrakashDV-byte/Jane-Street-ASIC-protocol-Emulator-challenge",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "tusharsingh09/JaneStreetASIC",
+      "url": "https://github.com/tusharsingh09/JaneStreetASIC",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "EnochWong521/protocol-emulator-asic",
+      "url": "https://github.com/EnochWong521/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Rishadd/protocol_emulator",
+      "url": "https://github.com/Rishadd/protocol_emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Two engines, shared SRAM, line coding and logic-analyser support. README mixes dates and revisions, including a November 29 status ahead of this review date."
+    },
+    {
+      "repository": "supreetgulavani/jane_street_protocol_emulator_asic_competition",
+      "url": "https://github.com/supreetgulavani/jane_street_protocol_emulator_asic_competition",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "rcyaon/flex-emulator",
+      "url": "https://github.com/rcyaon/flex-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "TalentA99/pemu-asic",
+      "url": "https://github.com/TalentA99/pemu-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "fuzzylogique/weft",
+      "url": "https://github.com/fuzzylogique/weft",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Pratham-Jain-3903/protocol-emulator-asic",
+      "url": "https://github.com/Pratham-Jain-3903/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "dhruvauppaluri/Dhruva-Uppaluri-JaneStreetASIC",
+      "url": "https://github.com/dhruvauppaluri/Dhruva-Uppaluri-JaneStreetASIC",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Four state-table lanes. Captures I2C behavior and uses a host-derived model to impersonate a device in simulation."
+    },
+    {
+      "repository": "tshr-k/protocol-emulator",
+      "url": "https://github.com/tshr-k/protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "pouyahatami/protocol-emulator-asic",
+      "url": "https://github.com/pouyahatami/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "derek-suwho/protocol-emulator-asic",
+      "url": "https://github.com/derek-suwho/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Prayag-Mohanty/Jane-Street-Protocol-Emulator-ASIC",
+      "url": "https://github.com/Prayag-Mohanty/Jane-Street-Protocol-Emulator-ASIC",
+      "default_branch": "claude/kind-planck-c63js1",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Parthiv191/JS-ASIC",
+      "url": "https://github.com/Parthiv191/JS-ASIC",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Role-labelled protocol descriptions and a feedback-guided bus fuzzer. The README separates model results from chip implementation progress."
+    },
+    {
+      "repository": "normie2099/Jane-Street-Protocol-Emulator-ASIC",
+      "url": "https://github.com/normie2099/Jane-Street-Protocol-Emulator-ASIC",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "aaruche/jane-street-protocol-emulator-ASIC",
+      "url": "https://github.com/aaruche/jane-street-protocol-emulator-ASIC",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "conorKotwasinski/jane-street-asic",
+      "url": "https://github.com/conorKotwasinski/jane-street-asic",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Gaurav-Jan-gir/Protocol_Emulator_ASIC",
+      "url": "https://github.com/Gaurav-Jan-gir/Protocol_Emulator_ASIC",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Devansh0210/protocol-emulator-asic",
+      "url": "https://github.com/Devansh0210/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "aaarus/protocol-emulator-v1",
+      "url": "https://github.com/aaarus/protocol-emulator-v1",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Raghuveer22/jane-street-protocol-emulator",
+      "url": "https://github.com/Raghuveer22/jane-street-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "soundgod10-droid/protocol-emulator-asic",
+      "url": "https://github.com/soundgod10-droid/protocol-emulator-asic",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "JoshuaShunk/protocol-emulator-asic",
+      "url": "https://github.com/JoshuaShunk/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "jeddfadhley/protocol-emulator-asic",
+      "url": "https://github.com/jeddfadhley/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Two engines, packet RAM/DMA and half-clock outputs. Reports FPGA operation and simulated Ethernet responses."
+    },
+    {
+      "repository": "dishishshawn/protocol-emulator-asic",
+      "url": "https://github.com/dishishshawn/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Timed malformed UART traffic, timestamp capture and receiver fingerprinting against modeled targets. Fault injection is already an explored direction."
+    },
+    {
+      "repository": "KG-khangelani/protocol-emulator-asic",
+      "url": "https://github.com/KG-khangelani/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "sankalpswarup/jane_street_asic_challenge",
+      "url": "https://github.com/sankalpswarup/jane_street_asic_challenge",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Sameerakhatoon/Jane-Street-Protocol-Emulator-ASIC-Competition",
+      "url": "https://github.com/Sameerakhatoon/Jane-Street-Protocol-Emulator-ASIC-Competition",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "itsmeleow/jane-street-protocol-emulator",
+      "url": "https://github.com/itsmeleow/jane-street-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Programmable peripheral impersonation and deliberately corrupt responses. Physical implementation work remains open in the README."
+    },
+    {
+      "repository": "bhagwat-rahul/rahulbhagwat-protocol-emulator",
+      "url": "https://github.com/bhagwat-rahul/rahulbhagwat-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "EwanRedgrift/Protocol-Emulator-ASIC",
+      "url": "https://github.com/EwanRedgrift/Protocol-Emulator-ASIC",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "markstanners1-arch/protocol-asic",
+      "url": "https://github.com/markstanners1-arch/protocol-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "raphaelroshan/jane-street-asic-lab",
+      "url": "https://github.com/raphaelroshan/jane-street-asic-lab",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "silverajat/protocol-emulator",
+      "url": "https://github.com/silverajat/protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Tyler913/polyglot-protocol-emulator-jane-street-asic-competition",
+      "url": "https://github.com/Tyler913/polyglot-protocol-emulator-jane-street-asic-competition",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "RISC-V runs C with timed wire engines. Broad protocol coverage is reported; the FPGA build is documented as not yet run."
+    },
+    {
+      "repository": "skwuwu/Janestreet_ASIC_challenge",
+      "url": "https://github.com/skwuwu/Janestreet_ASIC_challenge",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Rudra-1528/jane-street-asic-emulator",
+      "url": "https://github.com/Rudra-1528/jane-street-asic-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "vrajeshkumar1/ProtocolEmulatorASIC",
+      "url": "https://github.com/vrajeshkumar1/ProtocolEmulatorASIC",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Cocomilk22/js-emulator",
+      "url": "https://github.com/Cocomilk22/js-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "yibeizzZZ/FoRG-protocol-emulator",
+      "url": "https://github.com/yibeizzZZ/FoRG-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "satyaammu93/jane-street-asic-2026",
+      "url": "https://github.com/satyaammu93/jane-street-asic-2026",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Two compact engines, capture/events, formal invariants and published physical artifacts. No FPGA demonstration is claimed."
+    },
+    {
+      "repository": "Dom0Nom/js-asic-protocol-emulator",
+      "url": "https://github.com/Dom0Nom/js-asic-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "FarhnChy/Protocol-emulator-ASIC-competition",
+      "url": "https://github.com/FarhnChy/Protocol-emulator-ASIC-competition",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Joxtacy/tt-protocol-emulator",
+      "url": "https://github.com/Joxtacy/tt-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Daksh28M/Protocol-Emulator-ASIC",
+      "url": "https://github.com/Daksh28M/Protocol-Emulator-ASIC",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "TejasDasa/janestreet-design-challenge",
+      "url": "https://github.com/TejasDasa/janestreet-design-challenge",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "muchmirul/protocol-emulator-asic-submission-progress",
+      "url": "https://github.com/muchmirul/protocol-emulator-asic-submission-progress",
+      "default_branch": "qwen/progress-review",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "ayman655y789-ctrl/tt08-batt-protocol",
+      "url": "https://github.com/ayman655y789-ctrl/tt08-batt-protocol",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "AppleDannyClegg/asic-emulator",
+      "url": "https://github.com/AppleDannyClegg/asic-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "josusanmartin/wirelingo",
+      "url": "https://github.com/josusanmartin/wirelingo",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Three-core release architecture with separate SRAM banks. Carefully distinguishes release-build evidence from earlier FPGA and firmware revisions."
+    },
+    {
+      "repository": "Chandru-crypted/bit-putt-putt",
+      "url": "https://github.com/Chandru-crypted/bit-putt-putt",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "vaibhavjnf/janus-asic",
+      "url": "https://github.com/vaibhavjnf/janus-asic",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "antojoseph/protocol-emulator-verifier",
+      "url": "https://github.com/antojoseph/protocol-emulator-verifier",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Independent evaluation harness using a Tempo baseline. Its numerical benchmark score belongs to that harness."
+    },
+    {
+      "repository": "Poorvi-007/protocol-emulator-asic",
+      "url": "https://github.com/Poorvi-007/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "mtanneer/janestreet.asic.protocol-emulator",
+      "url": "https://github.com/mtanneer/janestreet.asic.protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "abhictrl/protocol-emulator-asic",
+      "url": "https://github.com/abhictrl/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "TheSiliconForge/SiliconForge-Protocol-Emulator",
+      "url": "https://github.com/TheSiliconForge/SiliconForge-Protocol-Emulator",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "blackhawk005/reprogrammable-protocol-engine",
+      "url": "https://github.com/blackhawk005/reprogrammable-protocol-engine",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "gauravacad/jane_street_asic_protocol_emulator",
+      "url": "https://github.com/gauravacad/jane_street_asic_protocol_emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "devanandanj/protocol-emulator-asic",
+      "url": "https://github.com/devanandanj/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "lblommesteyn/relwire",
+      "url": "https://github.com/lblommesteyn/relwire",
+      "default_branch": "master",
+      "readme_reviewed": true,
+      "observation": "One role-labelled protocol description compiled for controller, target and observer. Timing certificates and role-consistency tests."
+    },
+    {
+      "repository": "goutamyadav/Chip-jane-street",
+      "url": "https://github.com/goutamyadav/Chip-jane-street",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Kleven2k/silverfox-tt",
+      "url": "https://github.com/Kleven2k/silverfox-tt",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "TAEHYUN9999/protocol-emulator-site",
+      "url": "https://github.com/TAEHYUN9999/protocol-emulator-site",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Saiikishen/MultiProtocol_Emulator",
+      "url": "https://github.com/Saiikishen/MultiProtocol_Emulator",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "RakshithSuresh2001/tt-protocol-emulator",
+      "url": "https://github.com/RakshithSuresh2001/tt-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "JessicaTemplet/td-ut-protocol-emulator",
+      "url": "https://github.com/JessicaTemplet/td-ut-protocol-emulator",
+      "default_branch": "master",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "AHILAN123/ChipDesign",
+      "url": "https://github.com/AHILAN123/ChipDesign",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "KoustubG/jane-street-protocol-emulator",
+      "url": "https://github.com/KoustubG/jane-street-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "RISC-M/COMMS-M",
+      "url": "https://github.com/RISC-M/COMMS-M",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Sheffield-Chip-Design-Team/piolab",
+      "url": "https://github.com/Sheffield-Chip-Design-Team/piolab",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "A pre-RTL architecture, assembler, model, verification and debugger toolkit. Useful design-method reference."
+    },
+    {
+      "repository": "vrindapandeyyy/jane-street-can-you-design-a-chip",
+      "url": "https://github.com/vrindapandeyyy/jane-street-can-you-design-a-chip",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "theworldofobi/pinscribe",
+      "url": "https://github.com/theworldofobi/pinscribe",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "kdp1965/protocol-emulator",
+      "url": "https://github.com/kdp1965/protocol-emulator",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "llhtimlam/protocol-emulator",
+      "url": "https://github.com/llhtimlam/protocol-emulator",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "OliverKlug/sophos-protocol-emulator",
+      "url": "https://github.com/OliverKlug/sophos-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "thomasgilbert481/tt_um_loom",
+      "url": "https://github.com/thomasgilbert481/tt_um_loom",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Four threads with deadline writes, bit engines, independent-model checks and protocols added after hardware completion. Reports no physical hardware run."
+    },
+    {
+      "repository": "Abagel-coder/protocol-emulator",
+      "url": "https://github.com/Abagel-coder/protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "LOVE4KIMCHAEWON/pinscript-asic",
+      "url": "https://github.com/LOVE4KIMCHAEWON/pinscript-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "sulems6/metastable",
+      "url": "https://github.com/sulems6/metastable",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "AbijahKaj/loom-pio-chip",
+      "url": "https://github.com/AbijahKaj/loom-pio-chip",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Rumali-Siddiqua/SiliconForge-Protocol-Emulator",
+      "url": "https://github.com/Rumali-Siddiqua/SiliconForge-Protocol-Emulator",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "prasadp4009/tt_um_pemu",
+      "url": "https://github.com/prasadp4009/tt_um_pemu",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "pragyaangaur/Linecraft",
+      "url": "https://github.com/pragyaangaur/Linecraft",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Programmable line-code tables, analysis of encoder/decoder behavior, derived receiver tables and clock-error studies."
+    },
+    {
+      "repository": "sjrai007/gp_pae",
+      "url": "https://github.com/sjrai007/gp_pae",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "MikeKovetsky/proteus",
+      "url": "https://github.com/MikeKovetsky/proteus",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "SRAM state tables, active device learning and cloning, with reported physical-flow and FPGA build evidence. Bench claims require careful interpretation."
+    },
+    {
+      "repository": "parthDOOM/escapement",
+      "url": "https://github.com/parthDOOM/escapement",
+      "default_branch": "master",
+      "readme_reviewed": true,
+      "observation": "Four contexts, absolute deadlines, capture, timing certificates and an extensive reported FPGA bench. A key reference for timing and end-to-end evidence."
+    },
+    {
+      "repository": "Kalash4152/pvm-protocol-emulator",
+      "url": "https://github.com/Kalash4152/pvm-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "bruhmastir/tt-flexpio",
+      "url": "https://github.com/bruhmastir/tt-flexpio",
+      "default_branch": "cmos5l",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "amogk/greenpath",
+      "url": "https://github.com/amogk/greenpath",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "DailingW/js_protocol_emulator_asic",
+      "url": "https://github.com/DailingW/js_protocol_emulator_asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "misa-hw/janestreet_protocol_emulator_asic",
+      "url": "https://github.com/misa-hw/janestreet_protocol_emulator_asic",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Sp1me/protocol-emulator",
+      "url": "https://github.com/Sp1me/protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "smprather/janestreet-blog-serial-protocol-emulator",
+      "url": "https://github.com/smprather/janestreet-blog-serial-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "higuoxing/janestreet-asic",
+      "url": "https://github.com/higuoxing/janestreet-asic",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "gigamonster256/protean",
+      "url": "https://github.com/gigamonster256/protean",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "kreg-gesden/protocol-emulator-asic",
+      "url": "https://github.com/kreg-gesden/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "kantphichysaycrkhoksung2-collab/janestreet-protocol-emulator",
+      "url": "https://github.com/kantphichysaycrkhoksung2-collab/janestreet-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "aslamahrahman/protocore16",
+      "url": "https://github.com/aslamahrahman/protocore16",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "uoftasic/protocol-emulator",
+      "url": "https://github.com/uoftasic/protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "CppWizard01/ChronIO",
+      "url": "https://github.com/CppWizard01/ChronIO",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "Vedant817/ProtocolGremlin",
+      "url": "https://github.com/Vedant817/ProtocolGremlin",
+      "default_branch": "main",
+      "readme_reviewed": false,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "mcranny/protocol-emulator-asic",
+      "url": "https://github.com/mcranny/protocol-emulator-asic",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    },
+    {
+      "repository": "kdp1965/ihp-um-janestreet-prism",
+      "url": "https://github.com/kdp1965/ihp-um-janestreet-prism",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Programmable state-machine design managed by TinyQV. Provides detailed memory-macro and power-grid integration material."
+    },
+    {
+      "repository": "2AMLogic/sg13cmos5l-protocol-emulator",
+      "url": "https://github.com/2AMLogic/sg13cmos5l-protocol-emulator",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Compact core, SRAM program memory, boot/load integrity and protocol verification. Reports a small routed macro-backed build."
+    },
+    {
+      "repository": "xylene-labs/atomiX",
+      "url": "https://github.com/xylene-labs/atomiX",
+      "default_branch": "main",
+      "readme_reviewed": true,
+      "observation": "Screened candidate; no additional deep-review conclusion recorded."
+    }
+  ]
+}
+
