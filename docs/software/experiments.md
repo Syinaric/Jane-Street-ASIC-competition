@@ -1,5 +1,7 @@
 # Programming tools and experimental workflow
 
+For the proposed SPI debugging workflow, the [detailed experiment contract](protocol-debugging.md) adds target roles, independent oracles, timing/state-preserving reduction, bounded search, capture limits and reporting. It extends this software plan without changing the current ISA or host protocol.
+
 The first software stack is Python. It includes an assembler, independent machine model, transport-neutral host driver, firmware library, experiment runner, trace decoder and failure reducer. Version every image and experiment against the architecture contract.
 
 The assembler accepts mnemonic instructions, symbolic labels, explicit register operands and named configuration. It rejects duplicate labels, invalid operands, unsupported options, out-of-image branches, missing protocol parameters and image overflow. Output includes a binary image, image CRC, source map and listing with instruction-cycle costs.

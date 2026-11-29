@@ -37,3 +37,5 @@ All evidence directories name source commit, dirty-tree status, tool and PDK rev
 Acceptance review asks whether the normal end-to-end entry point was used. At least one test per protocol loads firmware and payload through real top-level host pins. A hierarchical memory write is useful for core debug but cannot replace that integration test.
 
 The [claims ledger](claims.md) is the current status record. A clean template test covers only the example circuit until project logic replaces it.
+
+The proposed automated-debugging addition has separate [benchmark gates](../bench/protocol-debugging-benchmark.md). Verify the oracle against a correct target and disclosed faulty variants, preserve the failure signature through reduction, confirm reset/state reconstruction, compare actual wire timing independently and replay on the corrected target. Search/reducer correctness does not establish emulator RTL correctness; both suites are required. Out-of-spec target responses are classified separately from documented-contract violations.

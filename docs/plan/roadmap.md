@@ -1,5 +1,7 @@
 # Milestones and work allocation
 
+The November 29 [SPI debugging proposal](../proposals/automated-protocol-debugging.md) uses the existing experiment-tool window. Start its target contract and deterministic replay during bring-up, then qualify search/reduction in December 21–28 if SPI and reset are ready. Assign independent target and oracle roles before search implementation. [G0–G7](../bench/protocol-debugging-benchmark.md#milestones-and-acceptance) define its outputs. A commercial bug discovery and nanosecond stimulus hardware are not dependencies for release.
+
 The plan begins November 29, 2026. Publication creates a shared specification and research base. Implementation results enter the [claims ledger](../verification/claims.md) as they are measured.
 
 | Window | Integration milestone | Evidence to finish |

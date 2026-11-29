@@ -2,6 +2,8 @@
 
 Read the mission, architecture overview, and first 72 hours before choosing an implementation task. The specifications describe the version 0.1 baseline. Physical resource choices and optional timing features have named experiments and decision dates.
 
+**New team idea, November 29:** read the [automated debugging proposal](proposals/automated-protocol-debugging.md), its [implementation contract](software/protocol-debugging.md), [benchmark gates](bench/protocol-debugging-benchmark.md), and [additional research](research/automated-debugging.md). This develops the existing experiment/reduction direction into a proposed SPI demonstration. It preserves the I2C baseline and adds no implemented capability in this revision.
+
 | Order | Document | What it settles |
 |---|---|---|
 | 1 | [Mission](plan/mission.md) | Product, users, scope, competitive argument |

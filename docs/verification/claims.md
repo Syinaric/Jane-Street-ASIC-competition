@@ -17,6 +17,9 @@ Snapshot at research-pack publication, November 29, 2026.
 | TDC | Feasibility study planned | Physical candidate, calibration and explicitly scoped performance evidence |
 | UART/SPI/I2C firmware | Profiles specified | Image, source, independent peers and results |
 | Failure reduction | Specified | Known injected failure reduced and replayed |
+| SPI automated debugging workflow | Proposed addition, November 29 | Independent target, qualified oracle, bounded search and reduced replay |
+| Faulty/fixed physical benchmark comparison | Proposed | Same reduced stimulus fails disclosed faulty target and passes corrected target |
+| 9–13 ns output sweep | Unsupported by current architecture | Separately qualified fine stimulus generation and independent timing measurement |
 | Existing-driver defect found | Unestablished | Reproduction, contract reference and independent confirmation |
 | FPGA operation | Pending equipment and implementation | Exact bitstream, board, wiring and measured traces |
 | Core physical layout | Pending implementation | Passing official flow and precheck |

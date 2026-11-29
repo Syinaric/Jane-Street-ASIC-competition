@@ -1,5 +1,7 @@
 # Bench plan and flagship demonstrations
 
+The [new SPI debugging proposal](../proposals/automated-protocol-debugging.md) extends this plan with an independent physical target, disclosed faulty/fixed benchmarks, structured search and timing-aware reduction. Follow its [fixture and acceptance gates](protocol-debugging-benchmark.md). The I2C milestones below remain the initial integrated demonstration; fine capture remains a separate qualification task.
+
 The first bench should use an FPGA containing the same engine, timing, pin and management logic as the ASIC candidate, with explicit memory technology adapters. Choose the FPGA after a synthesis resource estimate. Record any reduced configuration and the limits of its comparison.
 
 Equipment needs are an FPGA board, a management microcontroller, an independent protocol controller, appropriate pull-ups/level conversion, and an external waveform instrument. Hardware identity, logic voltage, wiring and instrument sample rate belong in each run. Finer timing claims require an instrument and source capable of resolving the proposed improvement.

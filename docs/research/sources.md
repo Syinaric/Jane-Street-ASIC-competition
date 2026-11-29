@@ -1,5 +1,7 @@
 # Primary sources and how to use them
 
+The November 29 [automated-debugging research supplement](automated-debugging.md) adds EcuFuzz, low-level bus fuzzing, manufacturer SPI timing/errata and refreshed competitor observations, with direct source links and applicability limits. See its linked proposal for the resulting implementation and benchmark plan.
+
 Research began with the public competition announcement and was expanded through November 29, 2026. This catalog separates external references from the team's architecture decisions. Links to moving branches identify the reference location. A release implementation must pin the dependency revision it actually uses.
 
 | Reference | Purpose and boundary |

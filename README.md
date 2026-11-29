@@ -8,6 +8,8 @@ The engineering baseline is two identical programmable I/O engines, SRAM instruc
 
 The description in info.yaml names the earlier RV32E proposal. [The decision record](docs/plan/decisions.md) adopts two PIO engines for the implementation plan and records the metadata reconciliation needed with the first functional implementation.
 
+**New proposal — November 29:** [Automated protocol debugging and reduced replay](docs/proposals/automated-protocol-debugging.md). Explore an independent SPI target, detect a defined failure, simplify its state/timing-dependent trigger, and export a replay. The proposal includes a disclosed benchmark, an existing-device investigation, architecture limits and acceptance gates. No measured findings are claimed yet.
+
 | Team member needs | Start here |
 |---|---|
 | Understand the project and its competitive argument | [Mission and scope](docs/plan/mission.md) |

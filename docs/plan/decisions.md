@@ -1,5 +1,7 @@
 # Architecture decisions and remaining measurements
 
+**Proposal P01, November 29:** [automated protocol debugging and reduced replay](../proposals/automated-protocol-debugging.md). Investigate an independent-target SPI demonstration using the version 0.1 engine, host and capture contracts. Search/reduction stay on the host; validate first with disclosed benchmark defects, then investigate existing implementations. This is a demonstration proposal rather than an ISA revision. The I2C baseline remains in scope. New hardware, equipment selection and performance claims require their own evidence.
+
 Version 0.1 is the recommended implementation baseline selected while publishing the research pack at the user's request. Team review can revise it through an explicit new decision. Physical performance becomes settled only through the named experiments.
 
 | ID | Decision | Rationale and consequence |
