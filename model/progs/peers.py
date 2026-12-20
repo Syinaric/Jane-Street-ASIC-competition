@@ -8,34 +8,30 @@ def level(rec, pin):
 
 
 def uart_decode(trace, pin, period):
-    """Decode 8N1 frames from the output trace by sampling bit centres after
-    each falling start edge. Returns (bytes, list of measured bit periods)."""
-    lv = [(r.time, level(r, pin)) for r in trace]
-    edges = [(t, l) for (t, l), (_, p) in zip(lv[1:], lv[:-1]) if l != p]
-    data, periods, i = [], [], 0
-    times = [t for t, _ in lv]
-    start_t = times[0]
-    at = {t: l for t, l in lv}
-    while i < len(edges):
-        t0, l0 = edges[i]
-        if l0 != 0:
-            i += 1
+    """Decode 8N1 frames from an output trace.
+
+    Each falling edge on an idle line starts a frame; bits are read at their
+    centres (start + (1.5 + n) * period). Returns (bytes, frame start times).
+    Raises AssertionError on a missing stop bit.
+    """
+    levels = {r.time: level(r, pin) for r in trace}
+    last = trace[-1].time
+    data, starts = [], []
+    t, prev = trace[0].time, 1
+    while t <= last:
+        cur = levels[t]
+        if prev == 1 and cur == 0 and t + 10 * period <= last:
+            byte = sum(levels[int(t + (1.5 + b) * period)] << b for b in range(8))
+            if levels[int(t + 9.5 * period)] != 1:
+                raise AssertionError(f"framing error in frame starting at {t}")
+            data.append(byte)
+            starts.append(t)
+            t += int(9.5 * period)              # resume inside the stop bit
+            prev = 1
             continue
-        if t0 + 9.5 * period > times[-1]:
-            break
-        byte = 0
-        for b in range(8):
-            c = int(t0 + (1.5 + b) * period)
-            byte |= at[c] << b
-        if at[int(t0 + 9.5 * period)] != 1:
-            raise AssertionError(f"framing error at {t0}")
-        data.append(byte)
-        frame_edges = [t for t, _ in edges if t0 <= t < t0 + 10 * period]
-        periods += [b - a for a, b in zip(frame_edges, frame_edges[1:])]
-        while i < len(edges) and edges[i][0] < t0 + 9.5 * period:
-            i += 1
-    _ = start_t
-    return data, periods
+        prev = cur
+        t += 1
+    return data, starts
 
 
 def uart_waveform(data, period, start=50, gap=0):
@@ -56,34 +52,100 @@ def uart_waveform(data, period, start=50, gap=0):
     return fn
 
 
-class SpiTargetMode0:
-    """Mode 0 target: on CS falling, present MSB of the response on MISO; shift
-    the next bit out after each SCK falling edge; sample MOSI on SCK rising."""
+class SpiTarget:
+    """SPI target for modes 0-3, written from the mode definitions.
 
-    def __init__(self, system, responses, sck=0, mosi=1, miso=2, cs=3):
+    CPHA=0: first MISO bit valid when CS falls, MOSI sampled on each leading
+    edge, next MISO bit shifted out on each trailing edge.
+    CPHA=1: MISO bit shifted out on each leading edge, MOSI sampled on each
+    trailing edge. The leading edge leaves the CPOL idle level.
+    """
+
+    def __init__(self, system, responses, mode=0, sck=0, mosi=1, miso=2, cs=3):
         self.s, self.responses = system, list(responses)
+        self.cpol, self.cpha = mode >> 1, mode & 1
         self.sck, self.mosi, self.miso, self.cs = sck, mosi, miso, cs
-        self.prev_sck, self.prev_cs = 0, 1
-        self.out_byte, self.bit, self.rx, self.received = 0, 0, 0, []
+        self.prev_sck, self.prev_cs = self.cpol, 1
+        self.out_byte, self.out_bits, self.rx, self.received = 0, 0, 0, []
         self.miso_level = 1
-        self.sck_times = []
+        self.sample_times = []
+
+    def _shift_out(self):
+        self.miso_level = self.out_byte >> 7 & 1
+        self.out_byte = (self.out_byte << 1) & 0xFF
 
     def __call__(self, now):
         if self.s.trace:
             r = self.s.trace[-1]
             sck, cs, mosi = level(r, self.sck), level(r, self.cs), level(r, self.mosi)
+            leading = cs == 0 and self.prev_sck == self.cpol and sck != self.cpol
+            trailing = cs == 0 and self.prev_sck != self.cpol and sck == self.cpol
             if self.prev_cs == 1 and cs == 0:
                 self.out_byte = self.responses.pop(0) if self.responses else 0
-                self.bit, self.rx = 7, 0
-                self.miso_level = self.out_byte >> 7 & 1
-            if cs == 0 and self.prev_sck == 0 and sck == 1:
+                self.rx = 0
+                if self.cpha == 0:
+                    self._shift_out()
+            sample_edge, shift_edge = (leading, trailing) if self.cpha == 0 else (trailing, leading)
+            if sample_edge:
                 self.rx = (self.rx << 1) | mosi
-                self.sck_times.append(r.time)
-            if cs == 0 and self.prev_sck == 1 and sck == 0:
-                self.bit -= 1
-                if self.bit >= 0:
-                    self.miso_level = self.out_byte >> self.bit & 1
+                self.sample_times.append(r.time)
+            if shift_edge:
+                self._shift_out()
             if self.prev_cs == 0 and cs == 1:
                 self.received.append(self.rx & 0xFF)
             self.prev_sck, self.prev_cs = sck, cs
         return 0xFF & ~(1 << self.miso) | (self.miso_level << self.miso)
+
+
+# I2C minimum timings in 40 MHz cycles, rounded up, from the NXP UM10204
+# characteristics table (standard mode 100 kHz, fast mode 400 kHz).
+I2C_TIMING = {
+    100_000: dict(t_low=188, t_high=160, t_su_sta=188, t_hd_sta=160, t_su_dat=10, t_su_sto=160, t_buf=188),
+    400_000: dict(t_low=52, t_high=24, t_su_sta=24, t_hd_sta=24, t_su_dat=4, t_su_sto=24, t_buf=52),
+}
+
+
+def i2c_waveform(events, rate=400_000, hold=0, start=40):
+    """Build an I2C bus waveform that meets the minimum timings exactly.
+
+    events: sequence of "S" (START / repeated START), "P" (STOP), 0 or 1.
+    hold: cycles from SCL falling to the next SDA change (the spec minimum is 0).
+    Returns (pin_fn, expected_codes) where pin_fn(t) -> {SDA, SCL} on pins 1, 0.
+    """
+    T = I2C_TIMING[rate]
+    changes, scl, sda, t = [], 1, 1, start
+    expected = []
+
+    def at(time, new_scl, new_sda):
+        changes.append((time, new_scl, new_sda))
+
+    for ev in events:
+        if ev == "S":
+            if scl == 0:                       # repeated START: release SDA, raise SCL
+                t += hold; sda = 1; at(t, scl, sda)
+                t += T["t_low"]; scl = 1; at(t, scl, sda)
+                t += T["t_su_sta"]
+            sda = 0; at(t, scl, sda)
+            t += T["t_hd_sta"]; scl = 0; at(t, scl, sda)
+            expected.append(2)
+        elif ev == "P":
+            t += hold; sda = 0; at(t, scl, sda)
+            t += T["t_low"]; scl = 1; at(t, scl, sda)
+            t += T["t_su_sto"]; sda = 1; at(t, scl, sda)
+            t += T["t_buf"]
+            expected.append(3)
+        else:
+            t += hold; sda = int(ev); at(t, scl, sda)
+            t += max(T["t_low"], hold + T["t_su_dat"]) - hold; scl = 1; at(t, scl, sda)
+            t += T["t_high"]; scl = 0; at(t, scl, sda)
+            expected.append(int(ev))
+
+    def fn(now):
+        level_scl, level_sda = 1, 1
+        for time, c, d in changes:
+            if time > now:
+                break
+            level_scl, level_sda = c, d
+        return (level_sda << 1) | level_scl
+
+    return fn, expected, t

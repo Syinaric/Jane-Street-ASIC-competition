@@ -23,6 +23,10 @@
 
 The model's pin input is the synchronized view. The RTL's two-flop synchronizer delay is a constant offset that the comparison harness applies at the boundary. Host SPI framing, CRC16, the retry cache, capture/trace storage, emergency stop and `ena` are not modelled yet; `load()` stands for a completed, CRC-validated LOAD_BEGIN/WRITE_IMEM/LOAD_END.
 
+## How it fits the verification plan
+
+The model is the reference for three kinds of check: unit tests of each contract rule (`tests/test_engine.py`), protocol programs judged by independent peers (`tests/test_protocols.py`, including SPI modes 0–3 and I2C at 100/400 kHz), and, once RTL exists, a cocotb scoreboard that compares the RTL against the model on every edge. A test is only trusted if a deliberately broken version fails it; for example, slowing the I2C poll loop past 28 cycles makes the 400 kHz test fail as expected.
+
 ## Running it
 
 ```
