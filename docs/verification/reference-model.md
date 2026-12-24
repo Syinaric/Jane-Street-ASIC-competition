@@ -8,7 +8,7 @@
 |---|---|
 | Fetch/execute | START on edge k, first fetch k+1, first commit k+2, ordinary commits every two edges; blocking instructions re-evaluate every edge |
 | Decode | All 21 opcodes; reserved opcodes, nonzero unused fields and unsupported options fault `ILLEGAL` before side effects |
-| Registers/ALU | Four 16-bit registers, Z/LT flags, ADD/SUB wrap, shifts by low four bits, CMP leaves rd unchanged |
+| Registers/ALU | Four 16-bit registers, Z/LT flags, 16 ALU operations numbered as in `src/fu/alu.sv`, ADD/SUB wrap, shifts and rotates by low four bits, CMP leaves rd unchanged |
 | Shifters | ISR/OSR, TX/RX, MSB/LSB first, clear, duplex in one edge |
 | Data memory | 64 bytes, full unsigned bound check before truncation (`DATA_RANGE`) |
 | Queues | 16-byte TX/RX per engine, conservative same-edge rule from pre-edge occupancy, atomic 1..4 byte host batches |

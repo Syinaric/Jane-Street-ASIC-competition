@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 MANIFEST = Path(__file__).resolve().parents[1] / "isa" / "encoding.toml"
+UNARY_ALU = ("brev", "bswap", "popc", "clz")   # ALU operations on rD alone
 
 
 class AsmError(Exception):
@@ -272,8 +273,10 @@ class Assembler:
                 return self._word("mov", rd=self._reg(a, s), opt=mv["from_osr"])
             return self._word("mov", rd=self._reg(a, s), ra=self._reg(b, s), opt=mv["reg"])
         if base in M["alu"] and base != "imm_select":
-            no_sub(); self._count(s, 2)
+            no_sub(); self._count(s, 1 if base in UNARY_ALU else 2)
             rd = self._reg(ops[0], s)
+            if base in UNARY_ALU:
+                return self._word("alu", rd=rd, opt=M["alu"][base])
             if self._is_reg(ops[1]):
                 return self._word("alu", rd=rd, ra=self._reg(ops[1], s), opt=M["alu"][base])
             return self._word("alu", rd=rd, opt=M["alu"][base] | M["alu"]["imm_select"], imm=imm16(ops[1]))

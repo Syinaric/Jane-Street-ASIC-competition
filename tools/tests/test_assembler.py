@@ -23,8 +23,8 @@ def test_manifest_matches_model_constants():
     m = load_manifest()
     for name, code in m["opcodes"].items():
         assert isa.OPCODE_NAMES[code] == name
-    assert [m["alu"][k] for k in ("add", "sub", "and", "or", "xor", "shl", "shr", "cmp")] == \
-        [isa.ADD, isa.SUB, isa.AND, isa.OR, isa.XOR, isa.SHL, isa.SHR, isa.CMP]
+    ops = {k: v for k, v in m["alu"].items() if k != "imm_select"}
+    assert ops == {k: getattr(isa, k.upper()) for k in ops} and sorted(ops.values()) == list(range(16))
     assert [m["branch"][k] for k in ("always", "z", "nz", "lt", "ge", "pin1", "pin0", "event")] == list(range(8))
     assert (m["timing"]["min_lead"], m["limits"]["program_words"]) == (isa.MIN_LEAD, isa.MAX_PROGRAM)
 
@@ -39,6 +39,10 @@ FORMS = [
     ("and r1, 0xFF", enc.alui(isa.AND, 1, 0xFF)), ("or r1, r2", enc.alu(isa.OR, 1, 2)),
     ("xor r3, r0", enc.alu(isa.XOR, 3, 0)), ("shl r0, 4", enc.alui(isa.SHL, 0, 4)),
     ("shr r0, r1", enc.alu(isa.SHR, 0, 1)), ("cmp r0, 3", enc.alui(isa.CMP, 0, 3)),
+    ("andn r1, 0x0F", enc.alui(isa.ANDN, 1, 0x0F)), ("asr r2, 1", enc.alui(isa.ASR, 2, 1)),
+    ("rol r0, r1", enc.alu(isa.ROL, 0, 1)), ("ror r3, 4", enc.alui(isa.ROR, 3, 4)),
+    ("brev r1", enc.alu(isa.BREV, 1, 0)), ("bswap r2", enc.alu(isa.BSWAP, 2, 0)),
+    ("popc r0", enc.alu(isa.POPC, 0, 0)), ("clz r3", enc.alu(isa.CLZ, 3, 0)),
     ("ld8 r1, r0, 63", enc.ld8(1, 0, 63)), ("st8 r2, r3, 4", enc.st8(2, 3, 4)),
     ("gpio.out 0x0F, 0x05", enc.gpio_val(0x0F, 0x05)), ("gpio.oe 0x0F, 0x0F", enc.gpio_oe(0x0F, 0x0F)),
     ("sample r1, 0x03", enc.sample(1, 0x03)), ("sample.take r2", enc.sample_take(2)),
@@ -87,6 +91,7 @@ def test_equ_config_entry_and_crc():
     ("x: halt\nx: halt", "duplicate name"), ("b 9", "outside"), ("event.post 2", "event flag"),
     ("ldi r0, 0x10000", "out of range"), (".config speed=3", "unknown .config"), (".entry nowhere", "unknown label"),
     ("sched.later r0, 4", "sched.drive"), ("mark 256", "marker tag"),
+    ("popc r0, r1", "takes 1 operand"), ("brev 3", "register"), ("andn r0", "takes 2 operand"),
 ])
 def test_errors(src, msg):
     with pytest.raises(AsmError, match=msg):

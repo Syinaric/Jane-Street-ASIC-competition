@@ -38,15 +38,23 @@ BARRIER = 19
 MARK = 20
 # 21..31 reserved: always ILLEGAL
 
-[alu]                    # options[2:0]; options[6] selects the immediate
+[alu]                    # options[3:0], same numbering as src/fu/alu.sv; options[6] selects the immediate
 add = 0
 sub = 1
-and = 2
-or = 3
-xor = 4
-shl = 5
-shr = 6
-cmp = 7
+cmp = 2
+and = 3
+or = 4
+xor = 5
+andn = 6
+shl = 7
+shr = 8
+asr = 9
+rol = 10
+ror = 11
+brev = 12               # brev, bswap, popc and clz take one register operand
+bswap = 13
+popc = 14
+clz = 15
 imm_select = 0x40
 
 [mov]                    # options[1:0]

@@ -42,7 +42,8 @@ Every instruction commits 2 cycles after the previous one, except where noted. A
 | `halt` | 2 | Stop, release pins, cancel scheduled actions |
 | `ldi rD, imm` | 2 | rD = imm (−32768..65535) |
 | `mov rD, rA` / `mov osr, rA` / `mov rD, isr` / `mov rD, osr` | 2 | Register and shift-register moves |
-| `add` `sub` `and` `or` `xor` `shl` `shr` `cmp` `rD, rA` or `rD, imm` | 2 | 16-bit ALU; shifts use the low 4 bits; `cmp` sets Z and LT only |
+| `add` `sub` `cmp` `and` `or` `xor` `andn` `shl` `shr` `asr` `rol` `ror` `rD, rA` or `rD, imm` | 2 | 16-bit ALU; shifts and rotates use the low 4 bits; `andn` clears the operand's bits; `cmp` sets Z and LT only |
+| `brev rD` / `bswap rD` / `popc rD` / `clz rD` | 2 | Reverse bits, swap bytes, count set bits (bit 0 = odd parity), count leading zeros |
 | `ld8 rD, rA, off` / `st8 rS, rA, off` | 2 | Data memory byte at rA + off (0..63) |
 | `gpio.out mask, value` / `gpio.oe mask, value` | 2 | Set output values or output enables of owned pins |
 | `sample rD, mask` | 2 | rD = pins & mask, now |
