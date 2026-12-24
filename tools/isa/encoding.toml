@@ -1,0 +1,111 @@
+# Instruction encoding manifest, execution contract version 0.1.
+#
+# Single source for the assembler's constants (docs/architecture/isa.md asks
+# for one manifest shared by assembler, decoder and instruction tables). The
+# independent reference model does NOT read this file; tests compare the two,
+# so a typo here cannot hide behind a matching typo in the model.
+
+version = "0.1"
+
+[fields]                 # [high bit, low bit]
+opcode  = [31, 27]
+rd      = [26, 25]
+ra      = [24, 23]
+options = [22, 16]
+imm     = [15, 0]
+
+[opcodes]
+HALT = 0
+LDI = 1
+MOV = 2
+ALU = 3
+LD8 = 4
+ST8 = 5
+GPIO = 6
+SAMPLE = 7
+SHIFT = 8
+BRANCH = 9
+LOOP = 10
+PULL = 11
+PUSH = 12
+WAIT = 13
+WAITPIN = 14
+TIME = 15
+ANCHOR = 16
+SCHED = 17
+EVENT = 18
+BARRIER = 19
+MARK = 20
+# 21..31 reserved: always ILLEGAL
+
+[alu]                    # options[2:0]; options[6] selects the immediate
+add = 0
+sub = 1
+and = 2
+or = 3
+xor = 4
+shl = 5
+shr = 6
+cmp = 7
+imm_select = 0x40
+
+[mov]                    # options[1:0]
+reg = 0                  # R[rd] = R[ra]
+to_osr = 1               # OSR = R[ra]
+from_isr = 2             # R[rd] = ISR
+from_osr = 3             # R[rd] = OSR
+
+[branch]                 # options[2:0]; target in imm[7:0]
+always = 0
+z = 1
+nz = 2
+lt = 3
+ge = 4
+pin1 = 5                 # pin in imm[10:8]
+pin0 = 6
+event = 7                # flag in imm[8]
+
+[waitpin]                # options[1:0]; pin in imm[2:0]
+low = 0
+high = 1
+rise = 2
+fall = 3
+latch = 0x04             # options[2]: anchor = match tick
+
+[anchor]                 # options[1:0]
+now = 0
+add = 1
+pair = 2
+
+[sched]                  # options[1:0]; payload R[rd] = {mask, value}
+drive = 0
+release = 1
+sample = 2
+
+[event]                  # options[1:0]; flag in imm[0]
+post = 0
+observe = 1
+take = 2
+
+[option_bits]
+gpio_oe = 0x01           # GPIO: 0 = value update, 1 = output-enable update
+sample_take = 0x01       # SAMPLE: consume the scheduled sample
+shift_tx = 0x01          # SHIFT: imm[2:0] = TX pin
+shift_rx = 0x02          # SHIFT: imm[5:3] = RX pin
+shift_msb = 0x04
+shift_clear = 0x40
+pull_shifter = 0x01
+pull_high_byte = 0x04
+push_shifter = 0x01
+
+[limits]
+registers = 4
+pins = 8
+event_flags = 2
+program_words = 256
+data_bytes = 64
+
+[timing]
+cycles_per_instruction = 2
+min_lead = 4             # scheduled-action admission margin, cycles
+horizon = 2147483648     # 2^31: deadlines must be closer than this
