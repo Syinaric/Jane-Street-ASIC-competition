@@ -245,15 +245,14 @@ class Engine:
         if op == isa.ALU:
             a = self.regs[rd]
             b = imm if opt & 0x40 else self.regs[ra]
-            alu = opt & 7
+            alu = opt & 0xF
 
             def apply():
                 if alu == isa.CMP:
                     self.z = a == b
                     self.lt = a < b
                     return
-                y = {isa.ADD: a + b, isa.SUB: a - b, isa.AND: a & b, isa.OR: a | b,
-                     isa.XOR: a ^ b, isa.SHL: a << (b & 15), isa.SHR: a >> (b & 15)}[alu] & 0xFFFF
+                y = _alu(alu, a, b)
                 self.regs[rd] = y
                 self.z = y == 0
                 self.lt = False
@@ -469,3 +468,41 @@ class Engine:
 
     def _set(self, r, val):
         self.regs[r] = val & 0xFFFF
+
+
+def _alu(op: int, a: int, b: int) -> int:
+    """16-bit result of every ALU operation except CMP (mirrors src/fu/alu.sv)."""
+    s = b & 15
+    if op == isa.ADD:
+        y = a + b
+    elif op == isa.SUB:
+        y = a - b
+    elif op == isa.AND:
+        y = a & b
+    elif op == isa.OR:
+        y = a | b
+    elif op == isa.XOR:
+        y = a ^ b
+    elif op == isa.ANDN:
+        y = a & ~b
+    elif op == isa.SHL:
+        y = a << s
+    elif op == isa.SHR:
+        y = a >> s
+    elif op == isa.ASR:
+        y = (a - 0x10000 if a & 0x8000 else a) >> s
+    elif op == isa.ROL:
+        y = (a << s) | (a >> (16 - s))
+    elif op == isa.ROR:
+        y = (a >> s) | (a << (16 - s))
+    elif op == isa.BREV:
+        y = int(f"{a:016b}"[::-1], 2)
+    elif op == isa.BSWAP:
+        y = (a << 8 | a >> 8)
+    elif op == isa.POPC:
+        y = bin(a).count("1")
+    elif op == isa.CLZ:
+        y = 16 - a.bit_length()
+    else:
+        raise ValueError(op)
+    return y & 0xFFFF

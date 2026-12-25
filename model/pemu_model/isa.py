@@ -13,8 +13,9 @@ OPCODE_NAMES = [
     "PULL", "PUSH", "WAIT", "WAITPIN", "TIME", "ANCHOR", "SCHED", "EVENT", "BARRIER", "MARK",
 ]
 
-# ALU operations (options[2:0])
-ADD, SUB, AND, OR, XOR, SHL, SHR, CMP = range(8)
+# ALU operations (options[3:0]); same numbering as src/fu/alu.sv
+ADD, SUB, CMP, AND, OR, XOR, ANDN, SHL, SHR, ASR, ROL, ROR, BREV, BSWAP, POPC, CLZ = range(16)
+ALU_UNARY = (BREV, BSWAP, POPC, CLZ)   # use R[rd] only
 # BRANCH conditions (options[2:0])
 B_ALWAYS, B_Z, B_NZ, B_LT, B_GE, B_PIN1, B_PIN0, B_EVENT = range(8)
 # WAITPIN conditions (options[1:0])
@@ -97,8 +98,10 @@ def decode(word):
         elif mode in (2, 3):
             _need(ra == 0)
     elif op == ALU:
-        _need((opt >> 3) & 0x7 == 0)
-        if opt & 0x40:
+        _need((opt >> 4) & 0x3 == 0)
+        if opt & 0xF in ALU_UNARY:
+            _need(ra == 0 and imm == 0 and not opt & 0x40)
+        elif opt & 0x40:
             _need(ra == 0)
         else:
             _need(imm == 0)
