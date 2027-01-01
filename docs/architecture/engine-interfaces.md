@@ -18,9 +18,9 @@ Each boundary follows from what the competition judges, in their order: flexibil
 |---|---|---|---|
 | `pemu_pkg` | `src/engine/pemu_pkg.sv` | Integration | Shared constants, named as in the ISA |
 | `pemu_decode` | `src/engine/pemu_decode.sv` | Integration | Done. Matches the model on 967,504 words |
-| `pemu_engine` | `src/engine/pemu_engine.sv` | Integration | Skeleton: units wired, state machine next |
+| `pemu_engine` | `src/engine/pemu_engine.sv` | Integration | Done. Matches the model on every edge of 157 scenarios ([scoreboard](../verification/scoreboard.md)) |
 | `alu` | `src/fu/alu.sv` | Functional units | Done. Matches the model on 51,200 vectors in iverilog, Verilator and the synthesised netlist |
-| `io_shift` | `src/fu/io_shifter.sv` | Functional units | Drafted |
+| `io_shift` | `src/fu/io_shifter.sv` | Functional units | Drafted; the engine keeps its own two shift registers until the change below |
 | `wait_unit` | `src/fu/wait_unit.sv` | Functional units | Drafted |
 | `sched_unit` | `src/fu/sched_unit.sv` | Functional units | Drafted |
 | `fifo` | `src/fu/fifo.sv` | Functional units | Drafted; used as 16 × 8-bit TX and RX queues |
@@ -42,25 +42,25 @@ Still to define: the two-engine core (timebase, pin control, event flags, both e
 | Unit | From the instruction | Back to the engine |
 |---|---|---|
 | `alu` | `alu_op = opt[3:0]`, `op_a = R[rd]`, `op_b = opt[6] ? imm : R[ra]` | `result` to R[rd] except for CMP; Z = `flag_z`; LT = `!flag_c` after CMP, cleared by every other ALU op. C, N and V stay inside the ALU |
-| `io_shift` | `shift_dir = !opt[2]` (MSB first when set); TX pin `imm[2:0]`, RX pin `imm[5:3]`; PULL loads `data_in` with a count of 16 | `serial_out` goes to pin control on the commit edge; `shift.clear` = `isr_clear` plus an OSR load of zero |
-| `wait_unit` | WAIT n: delay mode, `wait_ticks = n`, no timeout. WAITPIN LOW/HIGH: level mode with a one-pin mask. RISE/FALL: edge modes. Timeout = `WAIT_LIMIT` | `wait_done` moves the engine on that edge; `wait_timeout` raises WAIT_TIMEOUT. With `latch`, the engine sets anchor = now on the done edge |
+| OSR / ISR | Kept in `pemu_engine` for now (two 16-bit registers). With `io_shift`: `shift_dir = !opt[2]`, TX pin `imm[2:0]`, RX pin `imm[5:3]`, PULL loads `data_in` with a count of 16 | The TX bit goes to pin control on the commit edge; `shift.clear` clears both registers |
+| `wait_unit` | WAIT n: delay mode, `wait_ticks = n`, no timeout. WAITPIN LOW/HIGH: level mode with a one-pin mask, started on the first evaluation, `timeout_val = WAIT_LIMIT − 1`. RISE/FALL: edge modes, started on the second evaluation, `timeout_val = WAIT_LIMIT − 2`. Shorter limits are checked in the engine | `wait_done && !wait_timeout` moves the engine on that edge (`wait_done` is also high on a timeout); `wait_timeout` raises WAIT_TIMEOUT. With `latch`, the engine sets anchor = now on the done edge |
 | `sched_unit` | `DEPTH = 2`, `PAYLOAD_W = 18` carrying `{kind, mask, value}`. The engine keeps the anchor and passes `offset_ticks = (anchor + imm) − now`, so the stored deadline is exactly anchor + imm | `fire_valid` / `fire_payload` on the due edge go to pin control (DRIVE, RELEASE) or the sample latch (SAMPLE) |
 | `fifo` ×2 | `WIDTH = 8`, `DEPTH = 16`; host pushes TX and pops RX, the engine pops TX on PULL and pushes RX on PUSH | `count`, `full`, `empty` to status and to PULL/PUSH blocking |
 
 Checks the engine does before raising `req_valid` on SCHED, in the model's order: pin ownership (DRIVE and RELEASE only), sample already pending (SAMPLE_BUSY), queue full (SCHED waits), lead below 4 cycles (ACTION_LATE), deadline not after the newest queued action (ACTION_ORDER). The engine keeps the newest deadline itself, so `sched_unit` needs no extra port. An immediate pin write (GPIO, or SHIFT TX) to a pin that a DRIVE or RELEASE fires on in the same edge raises ACTION_COLLISION.
 
-## Small changes the units need
+## Unit changes
 
-Everything else in the drafts already fits the spec. These items come from the model and are listed so unit tests can check them:
+The engine already works with the drafts in #2 exactly as they are: where a unit differs from the model, the engine adapts, and the scoreboard confirms the result. These changes would make the engine smaller or are needed for two engines:
 
 | Unit | Change | Why |
 |---|---|---|
-| `sched_unit` | Take `now` as an input from the shared timebase instead of counting internally | Both engines must see one count; today each engine would carry its own 32-bit counter |
-| `io_shift` | Add outputs for the raw `osr` and `isr`, and keep shifting the ISR past 16 bits (it holds the newest 16) | MOV to/from the shifters and PUSH use the raw values. `data_out` with LSB-first alignment can stay as an extra |
-| `wait_unit` | Edge modes match only after the arming cycle | The model compares against a pin sample taken while waiting, so an edge just before WAITPIN starts does not count |
-| `pin_ctrl` | Per-pin owner (none, A, B) from config; output enable set by DRIVE and GPIO OE writes, cleared by RELEASE; requests from both engines | Two engines share the pins, and only the owner may drive one. Q3 in the reference model |
+| `sched_unit` | Take `now` as an input from the shared timebase instead of counting internally | Needed for two engines: both must see one count. Also saves a 32-bit counter per engine |
+| `io_shift` | Add outputs for the raw `osr` and `isr`, and keep shifting the ISR past 16 bits (it holds the newest 16) | Optional. MOV and PUSH use the raw values, and SPI firmware shifts more than 16 bits between clears. With this change the engine can use `io_shift` instead of its own registers |
+| `wait_unit` | Edge modes match only after the arming cycle; timeout on the evaluation that reaches the limit | Optional. The engine compensates today (delayed start, shortened timeout); with this change that logic goes away |
+| `pin_ctrl` | Per-pin owner (none, A, B) from config; each pin takes its owner's `out_val`/`out_oe` (or its requests); open drain; release | Needed for two engines. Only the owner may drive a pin |
 
-The engine side of pin control is the request bundle in `pemu_engine`: GPIO value and enable writes, the shifter's TX bit and pin, and the firing action. These map onto the three driver tiers already in `pin_ctrl`. The engine detects ownership and collision faults itself, so `pin_ctrl` only selects each pin's owner and applies open drain.
+The engine gives pin control two views of the same thing. `out_val` and `out_oe` are its resolved intent after every edge, already combining GPIO writes, SHIFT TX, firing actions and release; the simplest `pin_ctrl` muxes these by owner. The request bundle (`pin_dec_*`, `pin_oe_*`, `pin_tx_*`, `act_*`, `pin_release`) is there for a `pin_ctrl` that keeps its own output registers with priority tiers. Either way the engine has already detected ownership and collision faults, so `pin_ctrl` only selects each pin's owner and applies open drain.
 
 ## Timing between the engine and its units
 
@@ -68,7 +68,7 @@ The engine side of pin control is the request bundle in `pemu_engine`: GPIO valu
 |---|---|
 | Instruction memory | Synchronous read: address on the FETCH edge, word valid for the EXEC edge |
 | ALU | Combinational; result and flags written on the commit edge |
-| Shifters | `serial_out` is the bit a TX shift emits on this edge; pin control registers it on the same edge |
+| Shifters | The TX bit is the one a SHIFT TX emits on its commit edge; `out_val` holds it from that edge |
 | Wait unit | `wait_done` / `wait_timeout` are combinational for the current edge, so WAIT n totals 2 + n cycles |
 | Timing unit | The engine checks admission while SCHED is in EXEC; the queue updates on `req_valid`. The head fires on the edge where now equals its deadline |
 | Pins | Output registers in `pin_ctrl` update on the edge after the request, a constant one-cycle latency that the scoreboard records |
@@ -76,14 +76,14 @@ The engine side of pin control is the request bundle in `pemu_engine`: GPIO valu
 
 ## Debug outputs for the scoreboard
 
-`pemu_engine` exposes `dbg_commit`, `dbg_pc`, `dbg_ir`, `dbg_regs`, `dbg_z`, `dbg_lt`, `dbg_anchor` and `dbg_queue_count`. The scoreboard compares them with the reference model every edge. The top level leaves them unconnected, so synthesis removes them.
+`pemu_engine` exposes `dbg_commit`, `dbg_pc`, `dbg_ir`, `dbg_regs`, `dbg_z`, `dbg_lt`, `dbg_isr`, `dbg_osr`, `dbg_anchor`, `dbg_queue_count` and `dbg_time`. The scoreboard compares them with the reference model every edge. The top level leaves them unconnected, so synthesis removes them.
 
 ## Decisions needed
 
 | # | Question | Proposal |
 |---|---|---|
 | I1 | Reset style | Asynchronous active low, as the units already use |
-| I2 | Where do the pin output registers live? | In `pin_ctrl`, with its priority tiers; the engine sends requests and checks faults |
+| I2 | Where do the pin output registers live? | Either works: `pin_ctrl` muxes the engine's `out_val`/`out_oe` by owner (simplest), or keeps its own registers fed by the requests |
 | I3 | One-cycle registered pad latency | Accept, and record it in the timing contract |
 | I4 | `prog_len` width | 9 bits, so a full 256-word image is representable |
 | I5 | Reference-model questions Q1–Q12 | Answer them first; Q3 to Q6 touch `sched_unit` and `pin_ctrl` |
