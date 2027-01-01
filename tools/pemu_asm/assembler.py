@@ -23,6 +23,7 @@ from pathlib import Path
 
 MANIFEST = Path(__file__).resolve().parents[1] / "isa" / "encoding.toml"
 UNARY_ALU = ("brev", "bswap", "popc", "clz")   # ALU operations on rD alone
+SHIFT_ALU = ("shl", "shr", "asr", "rol", "ror")  # immediate must be 0..15
 
 
 class AsmError(Exception):
@@ -279,6 +280,9 @@ class Assembler:
                 return self._word("alu", rd=rd, opt=M["alu"][base])
             if self._is_reg(ops[1]):
                 return self._word("alu", rd=rd, ra=self._reg(ops[1], s), opt=M["alu"][base])
+            if base in SHIFT_ALU:                           # only the low four bits are used
+                amount = val(ops[1], 0, 15, "shift amount")
+                return self._word("alu", rd=rd, opt=M["alu"][base] | M["alu"]["imm_select"], imm=amount)
             return self._word("alu", rd=rd, opt=M["alu"][base] | M["alu"]["imm_select"], imm=imm16(ops[1]))
         if base in ("ld8", "st8"):
             no_sub(); self._count(s, 3)
@@ -305,6 +309,8 @@ class Assembler:
             for tok in ops:
                 key, eq, expr = tok.partition("=")
                 key = key.strip().lower()
+                if key in ("tx", "rx") and eq and opt & ob[f"shift_{key}"]:
+                    raise AsmError(s.line_no, s.text, f"shift gives {key}= twice")
                 if key == "tx" and eq:
                     opt |= ob["shift_tx"]; imm |= pin(expr)
                 elif key == "rx" and eq:

@@ -92,6 +92,8 @@ def test_equ_config_entry_and_crc():
     ("ldi r0, 0x10000", "out of range"), (".config speed=3", "unknown .config"), (".entry nowhere", "unknown label"),
     ("sched.later r0, 4", "sched.drive"), ("mark 256", "marker tag"),
     ("popc r0, r1", "takes 1 operand"), ("brev 3", "register"), ("andn r0", "takes 2 operand"),
+    ("shift tx=1, tx=2", "tx= twice"), ("shift rx=1, tx=0, rx=3", "rx= twice"),
+    ("shl r0, 16", "shift amount 16 out of range 0..15"), ("ror r1, 0x20", "shift amount"),
 ])
 def test_errors(src, msg):
     with pytest.raises(AsmError, match=msg):
