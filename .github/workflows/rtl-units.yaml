@@ -1,0 +1,29 @@
+name: rtl-units
+on: [push, workflow_dispatch]
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Engine RTL unit tests against the reference model
+        run: python -m pytest -q test/unit
+
+      - name: Engine compiles with the functional units
+        run: |
+          if [ ! -d src/fu ]; then echo "src/fu not merged yet, skipping"; exit 0; fi
+          iverilog -g2012 -o /tmp/engine.vvp -s pemu_engine src/engine/pemu_pkg.sv src/engine/pemu_decode.sv \
+            src/fu/alu.sv src/fu/io_shifter.sv src/fu/wait_unit.sv src/fu/sched_unit.sv src/fu/fifo.sv \
+            src/engine/pemu_engine.sv
