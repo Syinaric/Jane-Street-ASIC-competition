@@ -7,7 +7,7 @@ the model; they are not the final firmware library.
 """
 from pemu_model import isa
 from progs.enc import (alu, alui, anchor_add, anchor_now, barrier, branch, gpio_oe, gpio_val, ldi, loop, mov,
-                       pull, pull_osr, push, push_isr, sample_take, sched, shift, wait, waitpin)
+                       pull, pull_osr, push, push_isr, sample, sample_take, sched, shift, wait, waitpin)
 
 SCHED_LEAD = 16  # anchor -> first scheduled edge; 5 instructions (10 cycles) run in between, plus the 4-cycle minimum lead
 
@@ -61,25 +61,87 @@ def uart_rx(period, pin=1):
     ]
 
 
-def spi_controller_mode0(half_wait=None, sck=0, mosi=1, miso=2, cs=3):
-    """Mode 0 (CPOL=0, CPHA=0), MSB first, one byte per CS frame, full duplex.
-    `half_wait=None` omits the WAIT instructions for the fastest clock."""
-    out = (1 << sck) | (1 << mosi) | (1 << cs)
+def spi_controller(mode=0, half_wait=None, sck=0, mosi=1, miso=2, cs=3):
+    """SPI controller for modes 0-3, MSB first, one byte per CS frame, full duplex.
+
+    mode = 2*CPOL + CPHA. CPOL sets the idle clock level. With CPHA=0 the
+    data bit is set up before the leading clock edge and sampled on it; with
+    CPHA=1 it is shifted out on the leading edge and sampled on the trailing
+    edge. Only the order of the same four instructions changes, which is the
+    point: modes are firmware, not hardware. `half_wait=None` omits the WAIT
+    instructions for the fastest clock.
+    """
+    cpol, cpha = mode >> 1, mode & 1
+    k = 1 << sck
+    idle, active = (k if cpol else 0), (0 if cpol else k)
+    out = k | (1 << mosi) | (1 << cs)
     pad = [] if half_wait is None else [wait(half_wait)]
-    body = [shift(tx=True, msb=True, tx_pin=mosi), *pad,
-            gpio_val(1 << sck, 1 << sck),
-            shift(rx=True, msb=True, rx_pin=miso), *pad,
-            gpio_val(1 << sck, 0)]
+    tx = shift(tx=True, msb=True, tx_pin=mosi)
+    rx = shift(rx=True, msb=True, rx_pin=miso)
+    lead, trail = gpio_val(k, active), gpio_val(k, idle)
+    body = ([tx, *pad, lead, rx, *pad, trail] if cpha == 0
+            else [lead, tx, *pad, trail, rx, *pad])
     head = [
-        gpio_val(out, 1 << cs),            # 0 CS high, SCK low
+        gpio_val(out, (1 << cs) | idle),   # 0 CS high, SCK idle
         gpio_oe(out, out),                 # 1
         pull_osr(high=True),               # 2 byte into OSR[15:8]
         gpio_val(1 << cs, 0),              # 3 CS low
         ldi(3, 8),                         # 4
     ]
-    loop_start = len(head)
-    tail = [loop(3, loop_start),
+    tail = [loop(3, len(head)),
             gpio_val(1 << cs, 1 << cs),    # CS high
             push_isr(),                    # received byte
             branch(isa.B_ALWAYS, 2)]
     return head + body + tail
+
+
+def spi_controller_mode0(half_wait=None, **pins):
+    return spi_controller(0, half_wait, **pins)
+
+
+def i2c_bus_monitor(scl=0, sda=1, poll_pad=0):
+    """Classify I2C bus events using only version 0.1 instructions.
+
+    Pushes 0/1 for each data bit (SDA at the SCL rising edge), 2 for START or
+    repeated START and 3 for STOP. One SAMPLE reads SCL and SDA in the same
+    cycle, so a change of either pin is seen atomically: while SCL is high the
+    poll loop (SAMPLE, CMP, BRANCH = 6 cycles) compares both pins against
+    their state at the rising edge. SCL falling means a data bit; SDA changing
+    while SCL stays high means START (fell) or STOP (rose). This is the
+    measurement that decides whether a multi-pin wait instruction is needed.
+    `poll_pad` adds WAIT cycles inside the poll loop to measure the margin.
+    """
+    assert (scl, sda) == (0, 1), "bit arithmetic below assumes SCL=pin0, SDA=pin1"
+    both = (1 << scl) | (1 << sda)
+    pad = [wait(poll_pad - 2)] if poll_pad >= 2 else []
+    RISE, POLL = 2, 4
+    BIT = POLL + len(pad) + 16           # index of the data-bit handler
+    AFTER_START = BIT - 2
+    prog = [
+        ldi(1, both),                      # expect idle bus: SCL=1, SDA=1
+        branch(isa.B_ALWAYS, POLL),
+        waitpin(isa.W_RISE, scl),          # RISE: SCL went high
+        sample(1, both),                   # r1 = {SDA, SCL} at the rising edge
+        sample(0, both),                   # POLL: r0 = {SDA, SCL} now
+        *pad,
+        alu(isa.CMP, 0, 1),
+        branch(isa.B_Z, POLL),             # unchanged -> keep polling
+        mov(2, 0),
+        alui(isa.AND, 2, 1 << scl),
+        branch(isa.B_Z, BIT),              # SCL low -> it was a data bit
+        alui(isa.SHR, 0, sda),             # SCL high, SDA changed: 0 = START, 1 = STOP
+        mov(3, 0),
+        alui(isa.ADD, 0, 2),               # event code 2 or 3
+        push(0),
+        alui(isa.CMP, 3, 0),
+        branch(isa.B_Z, AFTER_START),
+        ldi(1, both),                      # after STOP the bus is idle again
+        branch(isa.B_ALWAYS, POLL),
+        waitpin(isa.W_LOW, scl),           # AFTER_START: SCL falls, no data bit
+        branch(isa.B_ALWAYS, RISE),
+        alui(isa.SHR, 1, sda),             # BIT: data bit = SDA at the rising edge
+        push(1),
+        branch(isa.B_ALWAYS, RISE),
+    ]
+    assert prog[BIT] == alui(isa.SHR, 1, sda) and prog[AFTER_START] == waitpin(isa.W_LOW, scl)
+    return prog

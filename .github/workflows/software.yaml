@@ -1,0 +1,30 @@
+name: software
+on: [push, workflow_dispatch]
+jobs:
+  model-and-assembler:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Reference model tests
+        run: cd model && python -m pytest -q tests
+
+      - name: Assembler tests
+        run: cd tools && python -m pytest -q tests
+
+      - name: Assemble every firmware example (fails on any timing FAIL)
+        run: |
+          cd tools
+          for f in ../firmware/*.pasm; do python -m pemu_asm "$f" -o "/tmp/$(basename "$f" .pasm)"; done
+
+      - name: Protocol budget tables
+        run: cd model && python -m progs.measure

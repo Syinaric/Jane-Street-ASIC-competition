@@ -40,7 +40,7 @@ Option fields are assigned as follows. All fields not mentioned are zero. The as
 | HALT | All fields zero |
 | LDI | rd and imm used |
 | MOV | options[1:0]=0 copies R[ra] to R[rd]; =1 copies R[ra] to OSR with rd=0; =2 copies ISR to R[rd] with ra=0; =3 copies OSR to R[rd] with ra=0 |
-| ALU | options[2:0] = ADD, SUB, AND, OR, XOR, SHL, SHR, CMP as 0..7. options[6] selects imm instead of R[ra]. When immediate, ra=0. Shifts use low four operand bits |
+| ALU | options[3:0] = ADD, SUB, CMP, AND, OR, XOR, ANDN, SHL, SHR, ASR, ROL, ROR, BREV, BSWAP, POPC, CLZ as 0..15 (the `alu.sv` opcode map). options[6] selects imm instead of R[ra]. When immediate, ra=0. options[5:4] are zero. Shifts and rotates use low four operand bits. BREV, BSWAP, POPC and CLZ use only R[rd]: ra=0, imm=0 and options[6]=0 |
 | LD8/ST8 | rd, ra and imm used. Unsigned sum must be below 64 |
 | GPIO | options[0]=0 updates value, =1 updates enable. imm high byte is mask and low byte value. rd=ra=0 |
 | SAMPLE | options[0]=0 reads pins with mask imm[7:0]. =1 consumes scheduled sample into R[rd], imm=0. ra=0 |
@@ -57,7 +57,7 @@ Option fields are assigned as follows. All fields not mentioned are zero. The as
 | BARRIER | All fields zero |
 | MARK | imm[7:0] tag. Other fields zero |
 
-ADD/SUB wrap at 16 bits. ALU updates Z from the 16-bit result. CMP leaves rd unchanged and sets Z for equality and LT for unsigned less-than. Other ALU operations clear LT. Logical shifts zero-fill. MOV, loads, sampling and queue transfers do not alter flags.
+ADD/SUB wrap at 16 bits. ALU updates Z from the 16-bit result. CMP leaves rd unchanged and sets Z for equality and LT for unsigned less-than. Other ALU operations clear LT. Logical shifts zero-fill; ASR copies bit 15. ANDN is R[rd] & ~operand. BREV mirrors all 16 bits, BSWAP swaps the two bytes, POPC counts set bits (so bit 0 of the result is odd parity), and CLZ counts leading zeros (16 for zero). The engine keeps only Z and LT; carry, negative and overflow are internal to the ALU. MOV, loads, sampling and queue transfers do not alter flags.
 
 SHIFT samples the pre-edge synchronized input and uses the pre-edge output shifter bit. TX uses OSR[15] in MSB-first mode and shifts OSR left, or OSR[0] in LSB-first mode and shifts OSR right, with zero fill. It updates the chosen pin's value through pin control. RX in MSB-first mode shifts ISR left and inserts at bit 0. RX in LSB-first mode shifts ISR right and inserts at bit 15. After eight LSB-first samples, shift ISR right by eight through MOV/ALU before a low-byte PUSH. Firmware initializes shifters before each transaction. SHIFT options[6]=1 clears ISR and OSR, requires all other fields zero and performs no pin operation. Duplex performs both atomically. The shift register is loaded by PULL and its low byte is available to PUSH. A firmware sequence with a defined PULL byte and shift direction determines wire bit order.
 

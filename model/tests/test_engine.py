@@ -49,13 +49,34 @@ def test_start_rejected_without_valid_image():
 @pytest.mark.parametrize("op,a,b,expect", [
     (isa.ADD, 0xFFFF, 2, 1), (isa.SUB, 1, 2, 0xFFFF), (isa.AND, 0xF0F0, 0xFF00, 0xF000),
     (isa.OR, 0x0F00, 0x00F0, 0x0FF0), (isa.XOR, 0xFFFF, 0x00FF, 0xFF00),
-    (isa.SHL, 0x0001, 0x13, 0x0008), (isa.SHR, 0x8000, 15, 1),
+    (isa.SHL, 0x0001, 0x13, 0x0008), (isa.SHR, 0x8000, 15, 1), (isa.ANDN, 0xFFFF, 0x00F0, 0xFF0F),
+    (isa.ASR, 0x8000, 3, 0xF000), (isa.ASR, 0x4000, 3, 0x0800), (isa.ROL, 0x8001, 1, 0x0003),
+    (isa.ROR, 0x8001, 1, 0xC000), (isa.ROL, 0x1234, 0x10, 0x1234), (isa.SHL, 0x0001, 0, 0x0001),
 ])
 def test_alu_ops_wrap_and_use_low_four_shift_bits(make, op, a, b, expect):
     s = make([ldi(0, a), ldi(1, b), alu(op, 0, 1), halt()])
     s.run(12)
     assert s.engines[0].regs[0] == expect
     assert s.engines[0].z == (expect == 0) and s.engines[0].lt is False
+
+
+@pytest.mark.parametrize("op,a,expect", [
+    (isa.BREV, 0x0001, 0x8000), (isa.BREV, 0x00F1, 0x8F00), (isa.BSWAP, 0x12AB, 0xAB12),
+    (isa.POPC, 0xF00F, 8), (isa.POPC, 0x0007, 3), (isa.POPC, 0, 0),
+    (isa.CLZ, 0x0001, 15), (isa.CLZ, 0x8000, 0), (isa.CLZ, 0, 16),
+])
+def test_single_register_alu_ops(make, op, a, expect):
+    s = make([ldi(2, a), alu(op, 2, 0), halt()])
+    s.run(10)
+    e = s.engines[0]
+    assert (e.regs[2], e.z, e.lt) == (expect, expect == 0, False)
+
+
+def test_popc_bit0_is_odd_parity(make):
+    # The intended use for UART parity: popc then and 1.
+    s = make([ldi(0, 0b1011_0001), alu(isa.POPC, 0, 0), alui(isa.AND, 0, 1), halt()])
+    s.run(12)
+    assert s.engines[0].regs[0] == 0   # four set bits: even
 
 
 def test_cmp_sets_flags_and_leaves_rd(make):
@@ -86,6 +107,8 @@ def test_ld8_st8_and_data_range_fault(make):
     w(isa.SHIFT, opt=0x41), w(isa.TIME, rd=1), w(isa.ANCHOR, opt=3),
     w(isa.SCHED, opt=3), w(isa.PUSH, opt=5), w(isa.PULL, opt=4), w(isa.BRANCH, opt=1, imm=0x100),
     w(isa.ALU, ra=1, opt=0x40, imm=0), w(isa.WAITPIN, imm=8), w(isa.EVENT, rd=1, opt=0),
+    w(isa.ALU, opt=0x10), w(isa.ALU, opt=0x20), w(isa.ALU, opt=isa.POPC, ra=1),
+    w(isa.ALU, opt=isa.BREV, imm=1), w(isa.ALU, opt=0x40 | isa.CLZ),
 ])
 def test_illegal_encodings_fault_before_side_effects(make, word):
     s = make([gpio_oe(0x01, 0x01), word, halt()])

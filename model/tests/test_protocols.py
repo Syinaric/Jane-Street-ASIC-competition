@@ -2,8 +2,8 @@
 import pytest
 
 from pemu_model import System
-from progs.peers import SpiTargetMode0, level, uart_decode, uart_waveform
-from progs.protocols import spi_controller_mode0, uart_rx, uart_tx
+from progs.peers import SpiTarget, level, uart_decode, uart_waveform
+from progs.protocols import spi_controller, uart_rx, uart_tx
 
 CLOCK = 40_000_000
 
@@ -53,10 +53,11 @@ def test_uart_rx_tolerates_peer_rate_mismatch(mismatch):
     assert list(s.engines[0].rx) == data and s.engines[0].fault is None
 
 
+@pytest.mark.parametrize("mode", [0, 1, 2, 3])
 @pytest.mark.parametrize("half_wait", [None, 13])
-def test_spi_mode0_full_duplex(half_wait):
-    s = run_engine(spi_controller_mode0(half_wait), own=0x0B)
-    peer = SpiTargetMode0(s, responses=[0xC3, 0x5A])
+def test_spi_all_modes_full_duplex(mode, half_wait):
+    s = run_engine(spi_controller(mode, half_wait), own=0x0B)
+    peer = SpiTarget(s, responses=[0xC3, 0x5A], mode=mode)
     pending = [0xA5, 0x0F]
     for _ in range(1200):
         if pending and not s._host_ops:
@@ -65,3 +66,42 @@ def test_spi_mode0_full_duplex(half_wait):
     assert peer.received == [0xA5, 0x0F]
     assert list(s.engines[0].rx) == [0xC3, 0x5A]
     assert s.engines[0].fault is None
+    # idle clock level matches CPOL between frames
+    assert level(s.trace[-1], 0) == mode >> 1
+
+
+def _i2c_events(seed):
+    import random
+    rng = random.Random(seed)
+    ev = []
+    for _ in range(4):
+        ev.append("S")
+        for _ in range(rng.randint(1, 3)):
+            ev += [rng.randint(0, 1) for _ in range(9)]       # 8 data bits + ACK slot
+            if rng.random() < 0.3:
+                ev.append("S")                                # repeated START
+        ev.append("P")
+    return ev
+
+
+@pytest.mark.parametrize("rate", [100_000, 400_000])
+@pytest.mark.parametrize("hold", [0, 2])
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_i2c_bus_monitor_classifies_every_event_at_minimum_timing(rate, hold, seed):
+    from progs.peers import i2c_waveform
+    from progs.protocols import i2c_bus_monitor
+    pin_fn, expected, end = i2c_waveform(_i2c_events(seed), rate=rate, hold=hold)
+    s = run_engine(i2c_bus_monitor(), own=0)
+    got = []
+    for _ in range(end + 200):
+        e = s.engines[0]
+        if e.rx and not s._host_ops:               # drain like a host so RX never fills
+            s.host("rx_read", 0, count=1)
+        s.step(pin_fn(s.time))
+        for op, _, data in s.host_results:
+            if op == "rx_read" and data:
+                got += data
+        s.host_results.clear()
+    got += list(s.engines[0].rx)
+    assert s.engines[0].fault is None
+    assert got == expected
