@@ -165,9 +165,11 @@ def _model_faults(words, period):
 
 @pytest.mark.parametrize("period", [12, 14, 15, 16, 17, 40])
 def test_static_loop_rate_agrees_with_model_run(period):
+    # A bit period shorter than one pass of the loop makes later bits late.
     img = assemble(_uart_src(period=period))
-    loop = [f for f in analyse(img) if f.message.startswith("loop")][0]
-    assert (loop.level == "fail") == _model_faults(img.words, period)
+    sched = [f for f in analyse(img) if f.message.startswith("sched")][0]
+    assert sched.level in ("ok", "fail")
+    assert (sched.level == "fail") == _model_faults(img.words, period)
 
 
 def test_listing_shows_cycles_and_crc():
