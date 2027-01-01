@@ -4,7 +4,7 @@ The checked-in hardware is currently the Tiny Tapeout adder example, renamed tt_
 
 The existing test drives ui_in=20 and uio_in=30 and expects uo_out=50. From the test directory, `make -B` runs its cocotb/Icarus simulation in a configured environment. Install the dependencies specified by the repository's workflows and test Makefile. On Windows use the same supported Linux/container environment as the workflow rather than assuming native PowerShell can execute its make recipes. This documentation publication does not establish a new passing RTL or physical result.
 
-The current source list is src/project.sv. test/tb.v instantiates the renamed top. info.yaml names that top and selects 8x4 tiles. src/config.json currently requests a 20 ns period with the slang frontend. The architecture study evaluates a 25 ns period separately; do not change that value without recording the resulting build and tests.
+The current source list is src/project.sv. test/tb.v instantiates the renamed top. info.yaml names that top and selects 8x4 tiles. src/config.json requests a 25 ns (40 MHz) period with the slang frontend, matching info.yaml, the timing contract, the firmware and every measurement. It was changed from 20 ns in January 2027 after review; the first hardened build will record whether 25 ns closes timing.
 
 The existing GitHub Actions define simulation, datasheet and physical-flow entry points. Pin their exact action/tool/PDK identities in release evidence. A historical green template build certifies the template revision, not the future emulator.
 

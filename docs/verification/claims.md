@@ -7,7 +7,7 @@ Snapshot at research-pack publication, November 29, 2026.
 | Repository and top-level identity exist | Observed | Source commit f16533d4b1004a404522c082aceeca90d1076a5f |
 | Synthesizable behavior is a template adder | Observed in src/project.sv | Change only when new RTL and its tests are committed |
 | Current test checks 20 + 30 = 50 | Observed in test/test.py | Published run record to claim it passed |
-| Physical settings request 50 MHz | Observed configuration | Routed timing to claim an operating speed |
+| Physical settings request 40 MHz (25 ns) | Observed configuration | Routed timing to claim an operating speed |
 | Two PIO engines | Specified | Per-engine and integrated RTL tests |
 | SRAM-backed programmable images | Specified | Macro integration, load/readback and valid-image tests |
 | Stateful I2C target | Specified | Independent pin-level transactions and bench |
