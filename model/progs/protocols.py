@@ -6,8 +6,9 @@ in the comments. These are reference programs for measuring timing budgets on
 the model; they are not the final firmware library.
 """
 from pemu_model import isa
-from progs.enc import (alu, alui, anchor_add, anchor_now, barrier, branch, gpio_oe, gpio_val, ldi, loop, mov,
-                       pull, pull_osr, push, push_isr, sample, sample_take, sched, shift, wait, waitpin)
+from progs.enc import (alu, alui, anchor_add, anchor_now, barrier, branch, gpio_oe, gpio_val, ld8,
+                       ldi, loop, mark, mov, pull, pull_osr, push, push_isr, sample, sample_take,
+                       sched, shift, st8, wait, waitpin)
 
 SCHED_LEAD = 16  # anchor -> first scheduled edge; 5 instructions (10 cycles) run in between, plus the 4-cycle minimum lead
 
@@ -38,26 +39,53 @@ def uart_tx(period, pin=0):
     ]
 
 
+FALSE_START, FRAMING_ERROR = 0xF0, 0xFE    # capture markers from uart_rx
+RX_ERRORS = 0                              # data-memory byte counting framing errors
+
+
 def uart_rx(period, pin=1):
-    """8N1 receiver: start edge latches the anchor, each data bit is a
-    scheduled SAMPLE at its bit centre, byte pushed to the host RX queue."""
+    """8N1 receiver (docs/protocols/profiles.md).
+
+    The start edge latches the anchor. The start bit is confirmed at its
+    centre: if the line is high again it was a glitch, so the receiver marks
+    FALSE_START and waits for the next edge. Data bits are scheduled SAMPLEs
+    at their centres. The stop bit is checked at its centre: if it is low the
+    byte is dropped, FRAMING_ERROR is marked, data memory byte RX_ERRORS counts
+    it, and the receiver waits for the idle line before the next start.
+    """
     m = 1 << pin
     return [
         ldi(2, m << 8),                          # 0 sample mask payload
         waitpin(isa.W_FALL, pin, latch=True),    # 1 start edge -> anchor
         anchor_add(period // 2),                 # 2 centre of start bit
-        ldi(3, 8),                               # 3
-        ldi(0, 0),                               # 4
-        anchor_add(period),                      # 5 bit loop: next bit centre
-        sched(isa.S_SAMPLE, 2, 0),               # 6
-        sample_take(1),                          # 7
-        alui(isa.SHL, 1, 7 - pin),               # 8 bit -> bit 7
-        alui(isa.SHR, 0, 1),                     # 9
-        alu(isa.OR, 0, 1),                       # 10
-        loop(3, 5),                              # 11
-        push(0),                                 # 12
-        waitpin(isa.W_HIGH, pin),                # 13 stop bit / idle
-        branch(isa.B_ALWAYS, 1),                 # 14
+        sched(isa.S_SAMPLE, 2, 0),               # 3
+        sample_take(1),                          # 4
+        alui(isa.CMP, 1, 0),                     # 5
+        branch(isa.B_NZ, 23),                    # 6 high again: false start
+        ldi(3, 8),                               # 7
+        ldi(0, 0),                               # 8
+        anchor_add(period),                      # 9 bit loop: next bit centre
+        sched(isa.S_SAMPLE, 2, 0),               # 10
+        sample_take(1),                          # 11
+        alui(isa.SHL, 1, 7 - pin),               # 12 bit -> bit 7
+        alui(isa.SHR, 0, 1),                     # 13
+        alu(isa.OR, 0, 1),                       # 14
+        loop(3, 9),                              # 15
+        anchor_add(period),                      # 16 centre of stop bit
+        sched(isa.S_SAMPLE, 2, 0),               # 17
+        sample_take(1),                          # 18
+        alui(isa.CMP, 1, 0),                     # 19
+        branch(isa.B_Z, 25),                     # 20 stop bit low: framing error
+        push(0),                                 # 21 good byte to the host
+        branch(isa.B_ALWAYS, 1),                 # 22
+        mark(FALSE_START),                       # 23
+        branch(isa.B_ALWAYS, 1),                 # 24
+        mark(FRAMING_ERROR),                     # 25
+        ld8(1, 3, RX_ERRORS),                    # 26 r3 is 0 after the loop
+        alui(isa.ADD, 1, 1),                     # 27
+        st8(1, 3, RX_ERRORS),                    # 28
+        waitpin(isa.W_HIGH, pin),                # 29 wait for the idle line
+        branch(isa.B_ALWAYS, 1),                 # 30
     ]
 
 

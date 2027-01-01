@@ -89,6 +89,18 @@ def test_uart_rx_firmware(skew):
     check(r, f"uart_rx skew {skew}")
 
 
+def test_uart_rx_false_start_and_framing_error():
+    period = 40
+    img = firmware("uart_rx", PERIOD=period)
+    peer = uart_waveform([0x3C, 0x5A, 0x81], period, start=30 + 3 * period, gap=2 * period,
+                         bad_stop={1}, glitches=[(30, period // 4)])
+    r = started(img.words)
+    run(r, period * 45, pin_fn=lambda t: 0xFD | peer(t) << 1, read_rx=True)
+    tags = [tag for _, _, tag in r.markers]
+    assert tags == [0xF0, 0xFE], tags                # the scenario really hits both paths
+    check(r, "uart_rx false start and framing error")
+
+
 @pytest.mark.parametrize("mode", [0, 1, 2, 3])
 @pytest.mark.parametrize("half_wait", [None, 3])
 def test_spi_controller_modes(mode, half_wait):

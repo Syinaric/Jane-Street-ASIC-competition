@@ -3,7 +3,7 @@ import pytest
 
 from pemu_model import System
 from progs.peers import SpiTarget, level, uart_decode, uart_waveform
-from progs.protocols import spi_controller, uart_rx, uart_tx
+from progs.protocols import FALSE_START, FRAMING_ERROR, RX_ERRORS, spi_controller, uart_rx, uart_tx
 
 CLOCK = 40_000_000
 
@@ -51,6 +51,28 @@ def test_uart_rx_tolerates_peer_rate_mismatch(mismatch):
     s = run_engine(uart_rx(period, pin=1), own=0)
     s.run(int(period * 12 * len(data)) + 200, pin_fn=lambda t: peer(t) << 1)
     assert list(s.engines[0].rx) == data and s.engines[0].fault is None
+
+
+def test_uart_rx_rejects_false_start():
+    period = round(CLOCK / 115200)
+    # A glitch shorter than half a bit, then a real byte.
+    peer = uart_waveform([0x3C], period, start=40 + 3 * period, glitches=[(40, period // 4)])
+    s = run_engine(uart_rx(period, pin=1), own=0)
+    s.run(period * 16, pin_fn=lambda t: peer(t) << 1)
+    assert list(s.engines[0].rx) == [0x3C] and s.engines[0].fault is None
+    assert [tag for _, _, tag in s.markers] == [FALSE_START]
+
+
+def test_uart_rx_framing_error_drops_byte_counts_and_recovers():
+    period = round(CLOCK / 115200)
+    # Second frame has a low stop bit; the line idles before the third frame.
+    peer = uart_waveform([0x11, 0x22, 0x33], period, start=40, gap=2 * period, bad_stop={1})
+    s = run_engine(uart_rx(period, pin=1), own=0)
+    s.run(period * 40, pin_fn=lambda t: peer(t) << 1)
+    e = s.engines[0]
+    assert list(e.rx) == [0x11, 0x33] and e.fault is None
+    assert [tag for _, _, tag in s.markers] == [FRAMING_ERROR]
+    assert e.dmem[RX_ERRORS] == 1
 
 
 @pytest.mark.parametrize("mode", [0, 1, 2, 3])

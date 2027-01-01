@@ -34,13 +34,17 @@ def uart_decode(trace, pin, period):
     return data, starts
 
 
-def uart_waveform(data, period, start=50, gap=0):
+def uart_waveform(data, period, start=50, gap=0, bad_stop=(), glitches=()):
     """Return pin_fn(t) -> level for a transmitter with a (possibly fractional)
-    bit period, used to test the receiver including baud mismatch."""
+    bit period, used to test the receiver including baud mismatch.
+
+    bad_stop: indices of frames sent with a low stop bit (framing error).
+    glitches: (time, width) low pulses on the idle line (false starts).
+    """
     frames = []
     t = start
-    for byte in data:
-        bits = [0] + [(byte >> b) & 1 for b in range(8)] + [1]
+    for i, byte in enumerate(data):
+        bits = [0] + [(byte >> b) & 1 for b in range(8)] + [0 if i in bad_stop else 1]
         frames.append((t, bits))
         t += 10 * period + gap
 
@@ -48,6 +52,8 @@ def uart_waveform(data, period, start=50, gap=0):
         for t0, bits in frames:
             if t0 <= now < t0 + 10 * period:
                 return bits[int((now - t0) // period)]
+        if any(g <= now < g + w for g, w in glitches):
+            return 0
         return 1
     return fn
 
