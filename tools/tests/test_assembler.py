@@ -92,6 +92,8 @@ def test_equ_config_entry_and_crc():
     ("ldi r0, 0x10000", "out of range"), (".config speed=3", "unknown .config"), (".entry nowhere", "unknown label"),
     ("sched.later r0, 4", "sched.drive"), ("mark 256", "marker tag"),
     ("popc r0, r1", "takes 1 operand"), ("brev 3", "register"), ("andn r0", "takes 2 operand"),
+    ("shift tx=1, tx=2", "tx= twice"), ("shift rx=1, tx=0, rx=3", "rx= twice"),
+    ("shl r0, 16", "shift amount 16 out of range 0..15"), ("ror r1, 0x20", "shift amount"),
 ])
 def test_errors(src, msg):
     with pytest.raises(AsmError, match=msg):
@@ -165,9 +167,11 @@ def _model_faults(words, period):
 
 @pytest.mark.parametrize("period", [12, 14, 15, 16, 17, 40])
 def test_static_loop_rate_agrees_with_model_run(period):
+    # A bit period shorter than one pass of the loop makes later bits late.
     img = assemble(_uart_src(period=period))
-    loop = [f for f in analyse(img) if f.message.startswith("loop")][0]
-    assert (loop.level == "fail") == _model_faults(img.words, period)
+    sched = [f for f in analyse(img) if f.message.startswith("sched")][0]
+    assert sched.level in ("ok", "fail")
+    assert (sched.level == "fail") == _model_faults(img.words, period)
 
 
 def test_listing_shows_cycles_and_crc():

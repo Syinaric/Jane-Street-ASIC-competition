@@ -9,7 +9,7 @@ Method: reference programs (`model/progs/protocols.py`) run on the [reference mo
 | Protocol (all v0.1 instructions, no protocol hardware) | Words | Result at 40 MHz | Standard target |
 |---|---|---|---|
 | UART TX 8N1 | 18 | Minimum bit period 16 cycles (2.50 Mbaud); every edge exactly on start + n × period | 9600 and 115200 baud: pass |
-| UART RX 8N1, peer off by ±2% | 15 | Minimum bit period 17 cycles (2.35 Mbaud) | 9600 and 115200 baud: pass |
+| UART RX 8N1, peer off by ±2%; start bit confirmed at its centre; framing errors dropped, marked and counted | 31 | Minimum bit period 17 cycles (2.35 Mbaud); glitches rejected; recovers after a framing error | 9600 and 115200 baud: pass |
 | SPI controller, modes 0–3, full duplex | 13–15 | SCK up to 4.0 MHz; 1 MHz at 47.5% duty cycle | Modes 0, 1, 2 and 3: pass |
 | I2C bus monitor (START, repeated START, STOP, data bits) | 23 | Every event classified at the minimum UM10204 timings | 100 and 400 kHz: pass |
 

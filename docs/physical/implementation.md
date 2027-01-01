@@ -1,6 +1,6 @@
 # Physical implementation and resource qualification
 
-Use the repository's official Tiny Tapeout CMOS5L flow as the implementation path. At publication the source is an example adder, CLOCK_PERIOD is 20 ns and project metadata requests 50 MHz. The architecture's first resource study evaluates 25 ns/40 MHz. Change operating metadata with the integrated implementation and a measured build record.
+Use the repository's official Tiny Tapeout CMOS5L flow as the implementation path. CLOCK_PERIOD is 25 ns and project metadata requests 40 MHz, the clock the architecture, firmware and measurements assume (changed from 20 ns/50 MHz in January 2027). Record the routed timing of the first integrated build.
 
 The inherited USE_SLANG setting is a repository choice. Verify the exact slang/Yosys frontend and simulator understand the SystemVerilog subset used by the design. Maintain a synthesis check for the expected number and type of sequential elements, especially arrays of structures.
 

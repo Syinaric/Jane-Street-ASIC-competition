@@ -68,27 +68,37 @@ Every instruction commits 2 cycles after the previous one, except where noted. A
 
 Instruction timing is fixed, but the precise way to place an edge is to **schedule** it. `anchor.now` (or `waitpin…, latch`) records the current cycle; `sched.drive r1, 16` then changes the pins at exactly anchor + 16, however long the instructions in between take. `anchor.add PERIOD` moves the anchor forward one bit, so a bit loop produces edges exactly `PERIOD` cycles apart. Every scheduled edge happens on its cycle or the engine stops with a fault: it is never silently late.
 
-Two rules apply:
+Three rules apply, and the engine faults if any is broken:
 
-1. A `sched` must commit at least **4 cycles before** its deadline.
-2. A loop that schedules one edge per pass must take **no longer than the anchor advance** per pass.
+1. A `sched` must commit at least **4 cycles before** its deadline (ACTION_LATE).
+2. Each deadline must be **after the newest one still queued** (ACTION_ORDER).
+3. A scheduled SAMPLE must be **taken** before the next one is scheduled (SAMPLE_BUSY).
+
+A loop that schedules one edge per pass therefore has to take no longer than its anchor advance per pass, or the lead shrinks every pass until rule 1 breaks.
 
 ## The timing checker
 
-The assembler checks both rules before you run anything:
+The assembler checks all three rules before you run anything, and gives one verdict per `sched`:
 
 ```
-timing OK       sched.drive at 11 (line 22): lead 6 cycles (>= 4) on the first path from the anchor at 6
-timing OK       loop 7..14 (line 18-25): one pass takes 16 cycles <= anchor advance 347; keeps up indefinitely
-timing UNPROVEN loop 5..11 (line 14-20): fixed cost 14 <= anchor advance 347, but sample.take can add time
-timing FAIL     sched.drive at 11 (line 22): lead -2 cycles after the anchor at 6; needs >= 4. Increase the offset by 6 ...
+timing OK       sched.sample at 10 (line 30): lead >= 334 cycles (>= 4) and in deadline order on every path
+timing FAIL     sched.drive at 11 (line 22): lead 2 cycles; needs >= 4. Increase the offset by 2 or move work before the anchor
+timing FAIL     sched.drive at 3 (line 5): deadline 18 cycles ahead is not after the queued one at 38 (ACTION_ORDER)
+timing UNPROVEN sched.drive at 3 (line 5): lead at most 8 cycles after an input wait of unknown length
 ```
 
-- **OK** means the rule is proven for that path.
-- **FAIL** means it is broken on every run; the build stops.
-- **UNPROVEN** means part of the path waits on an input, so the checker reports what it knows instead of guessing. An unknown wait is never counted as zero.
+It explores every path through the program from its entry, the way the engine runs it. It tracks exactly, relative to the current cycle: the anchor, the deadlines still queued, a pending SAMPLE, and register and flag values wherever they are known. So `ldi r3, 10 … loop r3` is followed for exactly ten passes, a `cmp` on known values decides its branch, and a loop whose state repeats is covered for every later pass. A branch that depends on data (a pin, an event, a value from the host) is followed both ways.
 
-The checker's loop rule agrees with the reference model: for the UART transmitter it reports FAIL for bit periods of 15 cycles or less and OK from 16, exactly where the model starts and stops faulting (`tools/tests/test_assembler.py`).
+- **OK**: every path that reaches the `sched` keeps all three rules. The smallest lead is shown.
+- **FAIL**: some path from its anchor breaks a rule for certain, without depending on a data-dependent branch. The build stops.
+- **UNPROVEN**: the checker could not decide. For example, the path waits on an input for an unknown time, goes through a data-dependent branch, uses an anchor set from registers, or the `sched` is never reached. An unknown wait is never counted as zero, and OK is never given for a path the checker could not follow.
+
+The verdicts are tested against the reference model (`tools/tests/test_timing.py`):
+- for the UART transmitter, FAIL for bit periods of 15 cycles or less and OK from 16, exactly where the model starts and stops faulting;
+- the review cases of nested loops, loops closed with `b.nz`, out-of-order deadlines, a `sched` after a loop, and a branch that skips code in a loop;
+- 300 random programs, where an OK verdict never faults in the model and a FAIL verdict always does when the model gets there.
+
+The assembler also rejects `shift` with `tx=` or `rx=` given twice, and shift or rotate amounts above 15 (only the low four bits are used).
 
 ## Writing a new protocol
 
